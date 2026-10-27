@@ -4,4 +4,5 @@
     "age_group_types":
       "show":
         "order_locked": >-
-          L'ordre ne peut pas être modifié tant que certaines catégories d'âge sont combinées.
+          L'ordre ne peut pas être modifié tant que certaines catégories d'âge sont combinées :
+          ordonnez plutôt chaque compétition depuis sa page de catégories d'âge.
