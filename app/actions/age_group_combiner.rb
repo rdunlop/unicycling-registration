@@ -16,14 +16,14 @@ class AgeGroupCombiner
     return false unless can_combine?(first_age_group, second_age_group)
 
     AgeGroupCombination.transaction do
-      age_group_entries = first_age_group.age_group_entries.to_a + second_age_group.age_group_entries.to_a
-      existing_combinations = [first_age_group, second_age_group].grep(AgeGroupCombination)
-      combination = existing_combinations.first || competition.age_group_combinations.create!
+      combinations = [first_age_group, second_age_group].grep(AgeGroupCombination)
+      combination = combinations.shift || competition.age_group_combinations.create!
 
-      (existing_combinations - [combination]).each(&:destroy!)
-      (age_group_entries - combination.age_group_entries.to_a).each do |age_group_entry|
-        combination.age_group_combination_entries.create!(age_group_entry: age_group_entry)
-      end
+      # Collect the entries before destroying the merged combination, which releases them
+      new_entries = first_age_group.age_group_entries.to_a + second_age_group.age_group_entries.to_a -
+                    combination.age_group_entries.to_a
+      combinations.each(&:destroy!)
+      combination.age_group_entries << new_entries
     end
     competition.reload
 
