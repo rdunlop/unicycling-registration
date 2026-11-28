@@ -1,0 +1,10 @@
+---
+"fr":
+  "competition_setup":
+    "age_group_types":
+      "combinations_lock":
+        "title": >-
+          Catégories d'âge combinées
+        "explanation": >-
+          Les catégories de %{age_group_type} ne peuvent pas être modifiées tant que certaines d'entre elles sont combinées.
+          Séparez ces combinaisons, ou dupliquez ce type de catégories d'âge et modifiez la copie.

@@ -1,10 +1,8 @@
 - combinations = age_group_type.age_group_combinations.includes(:competition, :age_group_entries)
 - if combinations.any?
   .callout.warning
-    %h3 Combined age groups
-    %p
-      The entries of #{age_group_type} cannot be modified while some of them are combined.
-      Separate these combinations, or duplicate this age group type and modify the copy.
+    %h3= t(".title")
+    %p= t(".explanation", age_group_type: age_group_type)
     %ul
       - combinations.group_by(&:competition).each do |competition, competition_combinations|
         %li

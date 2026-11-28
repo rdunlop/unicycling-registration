@@ -53,10 +53,11 @@ class AgeGroupType < ApplicationRecord
   end
 
   def combined_error
-    combinations = age_group_combinations.includes(:competition, :age_group_entries).map { |combination| "#{combination.competition}: #{combination}" }
+    combinations = age_group_combinations.includes(:competition, :age_group_entries).map do |combination|
+      I18n.t("activerecord.errors.models.age_group_type.combination", competition: combination.competition.to_s, combination: combination.to_s)
+    end
 
-    "#{self} cannot be modified while some of its age groups are combined (#{combinations.to_sentence}). " \
-      "Separate these combinations, or duplicate this age group type and modify the copy."
+    I18n.t("activerecord.errors.models.age_group_type.combined", age_group_type: to_s, combinations: combinations.to_sentence)
   end
 
   def mixed_gender_age_groups?

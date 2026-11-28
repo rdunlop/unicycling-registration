@@ -13,3 +13,11 @@
           Type de groupe d'âge
         "other": >-
           Type de groupe d'âge
+    "errors":
+      "models":
+        "age_group_type":
+          "combination": >-
+            %{competition} : %{combination}
+          "combined": >-
+            %{age_group_type} ne peut pas être modifié tant que certaines de ses catégories d'âge sont combinées (%{combinations}).
+            Séparez ces combinaisons, ou dupliquez ce type de catégories d'âge et modifiez la copie.

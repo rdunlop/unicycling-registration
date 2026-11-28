@@ -7,7 +7,7 @@
   = render "order_warning"
 
   - if combined
-    %p The order cannot be changed while some age groups are combined.
+    %p= t(".order_locked")
   %table{ class: ("js--sortable" unless combined), data: { target: update_row_order_age_group_entries_path } }
     %thead
       %tr
