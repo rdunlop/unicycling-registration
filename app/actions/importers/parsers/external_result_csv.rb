@@ -5,7 +5,7 @@ class Importers::Parsers::ExternalResultCsv < Importers::Parsers::Base
 
   def validate_contents
     if file_contents.first.count < 2 # column 3 is optional
-      @errors << "Not enough columns. Are you sure this is a comma-separated file?"
+      @errors << I18n.t("importers.parsers.not_enough_columns_csv")
     end
   end
 

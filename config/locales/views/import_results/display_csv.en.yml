@@ -1,0 +1,5 @@
+---
+en:
+  import_results:
+    display_csv:
+      file_format: "Please import a comma- or semicolon-separated file (CSV) with the following format:"

@@ -73,4 +73,28 @@ describe Importers::CsvExtractor do
 
     expect(data.count).to eq(1)
   end
+
+  it "auto-detects a semicolon-separated file" do
+    sample_file = file_fixture("sample_tier_assignments_semicolon.txt")
+    sample_input = Rack::Test::UploadedFile.new(sample_file, "text/plain")
+
+    data = described_class.new(sample_input).extract_csv
+
+    expect(data).to eq(
+      [
+        ["Id", "Tier", "Tier Description"],
+        ["101", "1", "1 lap"],
+        ["102", "1", "1,5 laps"]
+      ]
+    )
+  end
+
+  it "auto-detects a comma-separated file" do
+    sample_file = file_fixture("sample_tier_assignments.txt")
+    sample_input = Rack::Test::UploadedFile.new(sample_file, "text/plain")
+
+    data = described_class.new(sample_input).extract_csv
+
+    expect(data.first).to eq(["Id", "Tier", "Tier Description"])
+  end
 end

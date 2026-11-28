@@ -1,0 +1,3 @@
+Id;Tier;Tier Description
+101;1;1 lap
+102;1;"1,5 laps"
