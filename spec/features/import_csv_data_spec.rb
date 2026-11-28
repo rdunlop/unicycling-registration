@@ -15,4 +15,9 @@ describe 'With an Externally Ranked Competition' do
     visit display_csv_user_competition_import_results_path(User.first, @competition)
     expect(page).to have_content 'CSV Import'
   end
+
+  it "describes the optional status column for points results" do
+    visit display_csv_competition_preliminary_external_results_path(@competition)
+    expect(page).to have_content "Column 4: Status (active, DQ) - optional, empty means active"
+  end
 end

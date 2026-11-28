@@ -30,4 +30,43 @@ describe Importers::Parsers::ExternalResultCsv do
       status: "active"
     )
   end
+
+  it "converts a row with a DQ status" do
+    result = importer.process_row(["101", "27.6", "Fell", "DQ"])
+
+    expect(result).to eq(
+      bib_number: "101",
+      points: "27.6",
+      details: "Fell",
+      status: "DQ"
+    )
+  end
+
+  it "accepts the status case-insensitively" do
+    expect(importer.process_row(["101", "27.6", nil, " dq "])[:status]).to eq("DQ")
+    expect(importer.process_row(["101", "27.6", nil, "Active"])[:status]).to eq("active")
+  end
+
+  it "treats an empty status as active" do
+    expect(importer.process_row(["101", "27.6", nil, ""])[:status]).to eq("active")
+  end
+
+  context "with a status column" do
+    let(:test_file) { file_fixture("external_results_with_status.csv") }
+
+    it "is valid and reads the statuses" do
+      expect(importer).to be_valid_file
+      statuses = importer.file_contents.map { |row| importer.process_row(row)[:status] }
+      expect(statuses).to eq(%w[active DQ DQ active])
+    end
+  end
+
+  context "with an invalid status" do
+    let(:test_file) { file_fixture("external_results_with_invalid_status.csv") }
+
+    it "is not valid and reports the offending line" do
+      expect(importer).not_to be_valid_file
+      expect(importer.errors).to eq(['Invalid status "DNS" on line 2 (ID 102). Allowed values: active, DQ (or empty for active)'])
+    end
+  end
 end

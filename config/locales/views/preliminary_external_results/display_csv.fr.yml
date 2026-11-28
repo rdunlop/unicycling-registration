@@ -2,4 +2,13 @@
 fr:
   preliminary_external_results:
     display_csv:
+      title: "Importer des données depuis un fichier CSV"
+      instructions_title: "Instructions d'import CSV"
       file_format: "Veuillez importer un fichier séparé par des virgules ou des points-virgules (CSV) au format suivant (pour les compétitions à points) :"
+      column_id: "Colonne 1 : ID"
+      column_points: "Colonne 2 : Points"
+      column_details: "Colonne 3 : Détails (imprimés sur les récompenses) - optionnel"
+      column_status: "Colonne 4 : Statut (%{allowed}) - optionnel, vide signifie active"
+      no_header_row: "N'incluez AUCUNE ligne d'en-tête"
+      import_csv: "Importer le CSV"
+      review_results: "Vérifier les résultats"

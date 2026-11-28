@@ -2,4 +2,13 @@
 en:
   preliminary_external_results:
     display_csv:
+      title: "Import Data from CSV File"
+      instructions_title: "CSV Import Instructions"
       file_format: "Please import a comma- or semicolon-separated file (CSV) with the following format (for 'Points' Competitions):"
+      column_id: "Column 1: ID"
+      column_points: "Column 2: Points"
+      column_details: "Column 3: Details (to be printed on awards) - optional"
+      column_status: "Column 4: Status (%{allowed}) - optional, empty means active"
+      no_header_row: "Include NO header row"
+      import_csv: "Import CSV"
+      review_results: "Review Results"

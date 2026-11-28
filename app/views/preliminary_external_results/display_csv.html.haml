@@ -1,27 +1,28 @@
-%h1 Import Data from CSV File
+%h1= t(".title")
 
-%h2 CSV Import Instructions
+%h2= t(".instructions_title")
 
 %p= t(".file_format")
 .row
   .small-12.columns
     %ul
-      %li Column 1: ID
-      %li Column 2: Points
-      %li Column 3: Details (to be printed on awards)
+      %li= t(".column_id")
+      %li= t(".column_points")
+      %li= t(".column_details")
+      %li= t(".column_status", allowed: ExternalResult.status_values.join(", "))
 
 .row
   .small-12.columns
-    %b Include NO header row
+    %b= t(".no_header_row")
 
 = form_tag(import_csv_competition_preliminary_external_results_path(@competition), {:method => :post, :multipart=>true}) do
   = render partial: "shared/upload_file_for_competition", locals: { competition: @competition }
   .row
     .small-6.columns
-      = submit_tag "Import CSV", class: "button small"
+      = submit_tag t(".import_csv"), class: "button small"
 
 = render "results"
 
 %hr
 
-= link_to "Review Results", review_competition_preliminary_external_results_path(@competition), class: "button"
+= link_to t(".review_results"), review_competition_preliminary_external_results_path(@competition), class: "button"
