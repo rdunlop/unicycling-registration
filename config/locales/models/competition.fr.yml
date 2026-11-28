@@ -45,3 +45,10 @@
           Compétition
         "other": >-
           Compétitions
+    "errors":
+      "models":
+        "competition":
+          "attributes":
+            "age_group_type_id":
+              "published_age_group_combinations": >-
+                ne peut pas être modifié tant que les résultats de catégories d'âge combinées sont publiés, dépubliez-les d'abord

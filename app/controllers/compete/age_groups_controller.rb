@@ -24,7 +24,7 @@ class Compete::AgeGroupsController < ApplicationController
 
     combiner = AgeGroupCombiner.new(@competition)
     if combiner.combine(first_age_group, second_age_group)
-      flash[:notice] = "Combined #{first_age_group} with #{second_age_group}"
+      flash[:notice] = t("controllers.compete.age_groups.combine.combined", first_age_group: first_age_group.to_s, second_age_group: second_age_group.to_s)
     else
       flash[:alert] = combiner.error_message
     end
@@ -38,7 +38,7 @@ class Compete::AgeGroupsController < ApplicationController
 
     combiner = AgeGroupCombiner.new(@competition)
     if combiner.separate(combination)
-      flash[:notice] = "Separated #{separated_entries}"
+      flash[:notice] = t("controllers.compete.age_groups.separate.separated", age_groups: separated_entries)
     else
       flash[:alert] = combiner.error_message
     end

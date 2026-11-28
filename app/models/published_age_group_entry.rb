@@ -55,7 +55,7 @@ class PublishedAgeGroupEntry < ApplicationRecord
   def exactly_one_age_group
     return if age_group_entry.present? ^ age_group_combination.present?
 
-    errors.add(:base, "Must be published for exactly one age group")
+    errors.add(:base, :exactly_one_age_group)
   end
 
   def set_published_at_date

@@ -30,7 +30,7 @@ class AgeGroupCombiner
     true
   rescue ActiveRecord::RecordNotUnique
     # Another request combined one of these age groups concurrently
-    @error_message = "#{first_age_group} or #{second_age_group} has just been combined, please try again"
+    @error_message = I18n.t("age_group_combiner.just_combined", first_age_group: first_age_group.to_s, second_age_group: second_age_group.to_s)
     competition.reload
     false
   end
@@ -38,7 +38,7 @@ class AgeGroupCombiner
   # Remove the combination, restoring its age group entries as separate age groups
   def separate(combination)
     if published?(combination)
-      @error_message = "#{combination} results are published, unpublish them first"
+      @error_message = I18n.t("age_group_combiner.published", age_group: combination.to_s)
       return false
     end
 
@@ -67,15 +67,15 @@ class AgeGroupCombiner
 
   def can_combine?(first_age_group, second_age_group)
     @error_message = if first_age_group.nil? || second_age_group.nil? || first_age_group == second_age_group
-                       "Must choose 2 different age groups"
+                       I18n.t("age_group_combiner.must_choose_two_different_age_groups")
                      elsif first_age_group.gender != second_age_group.gender
-                       "Age Groups must be the same gender"
+                       I18n.t("age_group_combiner.must_be_same_gender")
                      elsif first_age_group.wheel_size_id != second_age_group.wheel_size_id
-                       "Age Groups must be the same wheel size"
+                       I18n.t("age_group_combiner.must_be_same_wheel_size")
                      elsif !contiguous?(first_age_group, second_age_group)
-                       "Age Groups must be contiguous"
+                       I18n.t("age_group_combiner.must_be_contiguous")
                      elsif (published_age_group = [first_age_group, second_age_group].find { |age_group| published?(age_group) })
-                       "#{published_age_group} results are published, unpublish them first"
+                       I18n.t("age_group_combiner.published", age_group: published_age_group.to_s)
                      end
 
     @error_message.nil?
