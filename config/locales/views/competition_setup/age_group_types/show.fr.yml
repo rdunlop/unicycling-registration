@@ -6,3 +6,5 @@
         "order_locked": >-
           L'ordre ne peut pas être modifié tant que certaines catégories d'âge sont combinées :
           ordonnez plutôt chaque compétition depuis sa page de catégories d'âge.
+        "custom_order_competitions": >-
+          Ces compétitions ont leur propre ordre, qui ignore l'ordre ci-dessous :

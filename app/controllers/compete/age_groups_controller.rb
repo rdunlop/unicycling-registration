@@ -68,7 +68,7 @@ class Compete::AgeGroupsController < ApplicationController
   # PUT /competitions/1/age_groups/reset_order
   def reset_order
     @competition.reset_age_group_order
-    flash[:notice] = "Age groups ordered as #{@competition.age_group_type}"
+    flash[:notice] = t("controllers.compete.age_groups.reset_order.reset", age_group_type: @competition.age_group_type.to_s)
     redirect_to competition_age_groups_path(@competition)
   end
 
