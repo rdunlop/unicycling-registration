@@ -1,0 +1,4 @@
+en:
+  importers:
+    parsers:
+      not_enough_columns_csv: "Not enough columns. Are you sure this is a comma- or semicolon-separated file?"

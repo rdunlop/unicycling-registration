@@ -1,0 +1,4 @@
+fr:
+  importers:
+    parsers:
+      not_enough_columns_csv: "Pas assez de colonnes. Êtes-vous sûr qu'il s'agit d'un fichier séparé par des virgules ou des points-virgules ?"

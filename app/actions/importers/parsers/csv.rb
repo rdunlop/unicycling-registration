@@ -16,7 +16,7 @@ class Importers::Parsers::Csv < Importers::Parsers::Base
 
   def validate_contents
     if file_contents.first.count < num_columns
-      @errors << "Not enough columns. Are you sure this is the right format? (comma-separated)"
+      @errors << I18n.t("importers.parsers.not_enough_columns_csv")
     end
   end
 

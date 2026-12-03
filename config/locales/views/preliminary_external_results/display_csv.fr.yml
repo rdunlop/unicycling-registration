@@ -1,0 +1,5 @@
+---
+fr:
+  preliminary_external_results:
+    display_csv:
+      file_format: "Veuillez importer un fichier séparé par des virgules ou des points-virgules (CSV) au format suivant (pour les compétitions à points) :"
