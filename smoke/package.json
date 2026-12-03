@@ -1,0 +1,7 @@
+{
+  "name": "staging-smoke-test",
+  "private": true,
+  "type": "module",
+  "scripts": { "smoke": "node smoke.js" },
+  "dependencies": { "playwright": "1.65.1" }
+}
