@@ -397,6 +397,38 @@ jobs:
             export ENVIRONMENT=<< parameters.environment >> IMAGE_TAG=$CIRCLE_SHA1
             ~/unicycling-infra/ci/ecs-deploy
 
+  # Release path: runs only for v* tags. Prod uses the OIDC prod role, which is trusted
+  # only for tag builds (see unicycling-infra modules/ci-oidc).
+  verify_staging_image:
+    machine:
+      image: ubuntu-2204:current
+    steps:
+      - checkout
+      - assume_ci_role:
+          role: prod
+      - fetch_infra_scripts
+      - run:
+          name: Check the tagged commit is on main and passed staging
+          command: |
+            git fetch --quiet origin main
+            git merge-base --is-ancestor "$CIRCLE_SHA1" origin/main \
+              || { echo "error: $CIRCLE_TAG is not on main"; exit 1; }
+            export APP_NAME=unicycling-registration AWS_REGION=$AWS_DEFAULT_REGION ENVIRONMENT=prod
+            ~/unicycling-infra/ci/ecr-verify-tag "staging-${CIRCLE_SHA1}"
+
+  release_tag:
+    machine:
+      image: ubuntu-2204:current
+    steps:
+      - assume_ci_role:
+          role: prod
+      - fetch_infra_scripts
+      - run:
+          name: Tag image release-${CIRCLE_TAG}
+          command: |
+            export APP_NAME=unicycling-registration AWS_REGION=$AWS_DEFAULT_REGION ENVIRONMENT=prod
+            ~/unicycling-infra/ci/ecr-tag "$CIRCLE_SHA1" "release-${CIRCLE_TAG}"
+
 workflows:
   version: 2
   build_test_deploy:
@@ -488,3 +520,51 @@ workflows:
             branches:
               only:
                 - main
+
+  # Prod release. Triggered by a v* tag on a commit that is on main and passed staging.
+  release_prod:
+    jobs:
+      - verify_staging_image:
+          filters:
+            tags:
+              only: /^v.*/
+            branches:
+              ignore: /.*/
+      - migrate_db_oidc:
+          name: release_migrate_prod
+          environment: prod
+          requires:
+            - verify_staging_image
+          filters:
+            tags:
+              only: /^v.*/
+            branches:
+              ignore: /.*/
+      - sync_translations_oidc:
+          name: release_sync_translations_prod
+          environment: prod
+          requires:
+            - release_migrate_prod
+          filters:
+            tags:
+              only: /^v.*/
+            branches:
+              ignore: /.*/
+      - deploy_oidc:
+          name: release_deploy_prod
+          environment: prod
+          requires:
+            - release_sync_translations_prod
+          filters:
+            tags:
+              only: /^v.*/
+            branches:
+              ignore: /.*/
+      - release_tag:
+          requires:
+            - release_deploy_prod
+          filters:
+            tags:
+              only: /^v.*/
+            branches:
+              ignore: /.*/
