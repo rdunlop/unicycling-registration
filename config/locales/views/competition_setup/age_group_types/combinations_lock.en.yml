@@ -1,0 +1,9 @@
+---
+en:
+  competition_setup:
+    age_group_types:
+      combinations_lock:
+        title: Combined age groups
+        explanation: >-
+          The entries of %{age_group_type} cannot be modified while some of them are combined.
+          Separate these combinations, or duplicate this age group type and modify the copy.
