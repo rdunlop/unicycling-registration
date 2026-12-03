@@ -24,6 +24,51 @@ executors:
         environment:
           POSTGRES_USER: ubuntu
           POSTGRES_PASSWORD: password
+
+commands:
+  assume_ci_role:
+    description: >-
+      Exchange the CircleCI OIDC token for short-lived credentials for
+      unicycling-registration-ci-<role>. The credentials are written to
+      BASH_ENV, so later steps in the job use them. Nothing is printed.
+    parameters:
+      role:
+        type: string
+    steps:
+      - run:
+          name: Assume unicycling-registration-ci-<< parameters.role >>
+          command: |
+            set -euo pipefail
+            ROLE_ARN="arn:aws:iam::${AWS_ACCOUNT_ID}:role/unicycling-registration-ci-<< parameters.role >>"
+            TOKEN_FILE="$(mktemp)"
+            printf '%s' "$CIRCLE_OIDC_TOKEN_V2" > "$TOKEN_FILE"
+            CREDS="$(aws sts assume-role-with-web-identity \
+              --role-arn "$ROLE_ARN" \
+              --role-session-name "circleci-${CIRCLE_BUILD_NUM}" \
+              --web-identity-token "file://${TOKEN_FILE}" \
+              --duration-seconds 3600 \
+              --query 'Credentials' --output json)"
+            rm -f "$TOKEN_FILE"
+            {
+              printf 'export AWS_ACCESS_KEY_ID=%q\n' "$(echo "$CREDS" | jq -r '.AccessKeyId')"
+              printf 'export AWS_SECRET_ACCESS_KEY=%q\n' "$(echo "$CREDS" | jq -r '.SecretAccessKey')"
+              printf 'export AWS_SESSION_TOKEN=%q\n' "$(echo "$CREDS" | jq -r '.SessionToken')"
+            } >> "$BASH_ENV"
+            echo "Assumed ${ROLE_ARN}"
+
+  fetch_infra_scripts:
+    description: Clone the pinned unicycling-infra release into ~/unicycling-infra for its ci/ scripts.
+    parameters:
+      ref:
+        type: string
+        default: v0.6.0
+    steps:
+      - run:
+          name: Fetch unicycling-infra ci/ scripts (<< parameters.ref >>)
+          command: |
+            git clone --quiet --depth 1 --branch << parameters.ref >> \
+              https://github.com/rdunlop/unicycling-infra.git ~/unicycling-infra
+
 jobs:
   build:
     resource_class: large
@@ -88,6 +133,8 @@ jobs:
       docker_layer_caching: true
     steps:
       - checkout
+      - assume_ci_role:
+          role: push
       - run:
           name: Login to ECR
           command: |
@@ -295,6 +342,60 @@ jobs:
             echo "Tagged image as ${ENVIRONMENT}-${CIRCLE_SHA1}"
             echo "Deploy complete."
 
+  # Staging deploy path. Uses the OIDC staging role and the ci/ scripts from unicycling-infra.
+  # migrate_db, sync_translations and deploy_ecs above are still used by prod until
+  # the prod path is moved over.
+  migrate_db_oidc:
+    parameters:
+      environment:
+        type: string
+    machine:
+      image: ubuntu-2204:current
+    steps:
+      - assume_ci_role:
+          role: << parameters.environment >>
+      - fetch_infra_scripts
+      - run:
+          name: db:migrate (<< parameters.environment >>)
+          command: |
+            export APP_NAME=unicycling-registration AWS_REGION=$AWS_DEFAULT_REGION
+            export ENVIRONMENT=<< parameters.environment >> IMAGE_TAG=$CIRCLE_SHA1
+            ~/unicycling-infra/ci/ecs-run-task -- bundle exec rails db:migrate
+
+  sync_translations_oidc:
+    parameters:
+      environment:
+        type: string
+    machine:
+      image: ubuntu-2204:current
+    steps:
+      - assume_ci_role:
+          role: << parameters.environment >>
+      - fetch_infra_scripts
+      - run:
+          name: import_translations_from_yml (<< parameters.environment >>)
+          command: |
+            export APP_NAME=unicycling-registration AWS_REGION=$AWS_DEFAULT_REGION
+            export ENVIRONMENT=<< parameters.environment >> IMAGE_TAG=$CIRCLE_SHA1
+            ~/unicycling-infra/ci/ecs-run-task -- bundle exec rake import_translations_from_yml
+
+  deploy_oidc:
+    parameters:
+      environment:
+        type: string
+    machine:
+      image: ubuntu-2204:current
+    steps:
+      - assume_ci_role:
+          role: << parameters.environment >>
+      - fetch_infra_scripts
+      - run:
+          name: Deploy to ECS (<< parameters.environment >>)
+          command: |
+            export APP_NAME=unicycling-registration AWS_REGION=$AWS_DEFAULT_REGION
+            export ENVIRONMENT=<< parameters.environment >> IMAGE_TAG=$CIRCLE_SHA1
+            ~/unicycling-infra/ci/ecs-deploy
+
 workflows:
   version: 2
   build_test_deploy:
@@ -316,11 +417,16 @@ workflows:
           requires:
             - build
       - build_and_push_docker:
+          requires:
+            - rspec
+            - tablexi/rubocop
+            - tablexi/bundle_audit
+            - tablexi/check_db_schema
           filters:
             branches:
               only:
                 - main
-      - migrate_db:
+      - migrate_db_oidc:
           name: migrate_staging
           environment: staging
           requires:
@@ -329,7 +435,7 @@ workflows:
             branches:
               only:
                 - main
-      - sync_translations:
+      - sync_translations_oidc:
           name: sync_translations_staging
           environment: staging
           requires:
@@ -338,7 +444,7 @@ workflows:
             branches:
               only:
                 - main
-      - deploy_ecs:
+      - deploy_oidc:
           name: deploy_staging
           environment: staging
           requires:
