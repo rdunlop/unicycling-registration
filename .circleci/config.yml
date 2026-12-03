@@ -417,11 +417,6 @@ workflows:
           requires:
             - build
       - build_and_push_docker:
-          requires:
-            - rspec
-            - tablexi/rubocop
-            - tablexi/bundle_audit
-            - tablexi/check_db_schema
           filters:
             branches:
               only:
@@ -431,6 +426,10 @@ workflows:
           environment: staging
           requires:
             - build_and_push_docker
+            - rspec
+            - tablexi/rubocop
+            - tablexi/bundle_audit
+            - tablexi/check_db_schema
           filters:
             branches:
               only:
