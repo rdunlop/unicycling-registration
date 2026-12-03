@@ -156,3 +156,27 @@ output "circleci_secret_access_key" {
   value     = aws_iam_access_key.circleci.secret
   sensitive = true
 }
+
+# ---- CircleCI OIDC roles (replaces the circleci IAM user above once cut over) ----
+
+module "ci_oidc" {
+  source = "git::https://github.com/rdunlop/unicycling-infra.git//modules/ci-oidc?ref=v0.5.0"
+
+  app_name            = "unicycling-registration"
+  aws_region          = "us-west-2"
+  ecr_repository_arn  = aws_ecr_repository.app.arn
+  circleci_org_id     = "f3794dc0-d307-4713-9913-4387d709ad86"
+  circleci_project_id = "11645995-03b2-4083-8ce9-69089a6396b0"
+}
+
+output "ci_push_role_arn" {
+  value = module.ci_oidc.push_role_arn
+}
+
+output "ci_staging_role_arn" {
+  value = module.ci_oidc.staging_role_arn
+}
+
+output "ci_prod_role_arn" {
+  value = module.ci_oidc.prod_role_arn
+}
