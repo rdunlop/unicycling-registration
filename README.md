@@ -88,6 +88,19 @@ Since the English translations are considered the "base locale", changes to thos
 * If an English phrase is _deleted_, the db ...I don't know, I haven't done this yet.
 
 
+Releasing to staging and production
+-----------------------------------
+
+Pushes to `main` build the image, run the specs, run `db:migrate` and `sync_translations`, and deploy to staging on ECS through CircleCI.
+
+To release to production:
+
+1. Check that CircleCI's `deploy_staging` job succeeded for the commit you want on `main`.
+2. On GitHub, go to Releases and create a new release. Create a tag named `v<YYYY-MM-DD>` (add `.2`, `.3`, ... if you release more than once on the same day), and set the target to that commit on `main`.
+3. Publish the release. CircleCI runs the `release_prod` workflow for the tag. It checks that the image passed staging, runs `db:migrate` and `sync_translations`, deploys web and sidekiq, and tags the image in ECR as `release-<tag>` and `prod-<sha>`.
+
+Only a `v*` tag deploys to production. Creating these tags is limited by the repository's tag ruleset. A migration that has run on production is not reverted when a release is rolled back, so write migrations so the previous release still works with the new schema.
+
 Deploying code with new translations needed
 --------------------------------------------
 
