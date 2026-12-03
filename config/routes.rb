@@ -1,4 +1,9 @@
 Rails.application.routes.draw do
+  # ELB health check. Returns 200 when the app boots (Rails' built-in controller).
+  # Request logging for this path is silenced by config.silence_healthcheck_path
+  # (config/environments/production.rb).
+  get '/healthcheck', to: 'rails/health#show', as: :healthcheck
+
   mount Tolk::Engine => '/tolk', :as => 'tolk'
   require 'sidekiq/web'
   authenticate :user, ->(u) { u.has_role?(:super_admin) } do
@@ -177,6 +182,7 @@ Rails.application.routes.draw do
         post :admin_complete
         post :pay_offline
         post :apply_coupon
+        get :invoice, defaults: { format: "pdf" }
         post :stripe, controller: "stripe_payments"
         post :advanced_stripe
       end
@@ -670,8 +676,8 @@ Rails.application.routes.draw do
         resources :wave_times, except: %i[new show]
         resource :age_groups, only: [:show] do
           member do
-            post :duplicate_type
             put :combine
+            put :separate
           end
         end
       end
@@ -682,8 +688,8 @@ Rails.application.routes.draw do
           # Track (LaneAssignments)
           delete :destroy_all
 
-          get "age_group_entries/:age_group_entry_id/set_sort", to: "heats#set_sort", as: "set_sort"
-          post "age_group_entries/:age_group_entry_id/set_sort", to: "heats#sort", as: "sort"
+          get "age_groups/:age_group_id/set_sort", to: "heats#set_sort", as: "set_sort"
+          post "age_groups/:age_group_id/set_sort", to: "heats#sort", as: "sort"
         end
       end
 

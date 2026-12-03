@@ -1,0 +1,6 @@
+---
+en:
+  competition_setup:
+    competitions:
+      form:
+        age_group_type_change_removes_combinations: Changing the age group type removes the combined age groups of this competition.

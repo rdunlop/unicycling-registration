@@ -21,6 +21,8 @@
 #
 
 class AgeGroupEntry < ApplicationRecord
+  include AgeGroupMatching
+
   validates :age_group_type, :short_description, :start_age, :end_age, presence: true
   validates :start_age, :end_age, numericality: { greater_than_or_equal_to: 0 }
   validates :short_description, uniqueness: { scope: :age_group_type_id }
@@ -28,59 +30,23 @@ class AgeGroupEntry < ApplicationRecord
 
   belongs_to :age_group_type, touch: true, inverse_of: :age_group_entries
   belongs_to :wheel_size, optional: true
+  has_many :age_group_combination_entries
 
   acts_as_list scope: :age_group_type
 
   default_scope { order(:position) }
 
-  def number_matching_registrant(registrant_data)
-    matching_entries = registrant_data.select do |element|
-      element[:gender] == gender &&
-        age_between(element[:age], start_age, end_age)
-    end
-
-    matching_entries.sum { |element| element[:count] }
+  # An uncombined entry is its own age group
+  def age_group_entry_ids
+    [id]
   end
 
-  def number_ineligible_matching_registrant(registrant_data)
-    matching_entries = registrant_data.select do |element|
-      element[:gender] == gender &&
-        age_between(element[:age], start_age, end_age) &&
-        element[:ineligible]
-    end
-
-    matching_entries.sum { |element| element[:count] }
+  def age_group_entries
+    [self]
   end
 
-  def number_eligible_matching_registrant(registrant_data)
-    matching_entries = registrant_data.select do |element|
-      element[:gender] == gender &&
-        age_between(element[:age], start_age, end_age) &&
-        !element[:ineligible]
-    end
-
-    matching_entries.sum { |element| element[:count] }
-  end
-
-  def smallest_neighbour(registrant_data)
-    entries = age_group_type.age_group_entries_by_age_gender.where(wheel_size_id: wheel_size_id, gender: gender)
-    current_index = entries.find_index self
-
-    earlier_neighbour = entries[current_index - 1]
-    next_neighbour = entries[current_index + 1]
-    if current_index.zero?
-      # first entry has no earlier neighbour
-      return next_neighbour
-    elsif current_index == entries.count - 1
-      # last entry has hon next neighbour
-      return earlier_neighbour
-    end
-
-    if earlier_neighbour.number_eligible_matching_registrant(registrant_data) < next_neighbour.number_eligible_matching_registrant(registrant_data)
-      earlier_neighbour
-    else
-      next_neighbour
-    end
+  def to_age_group_param
+    "entry-#{id}"
   end
 
   # possibly replace this with override serializable hash (https://github.com/rails/rails/pull/2200)
@@ -97,11 +63,5 @@ class AgeGroupEntry < ApplicationRecord
 
   def to_s
     [short_description, wheel_size_name].compact.join(", ")
-  end
-
-  private
-
-  def age_between(age, start_age, end_age)
-    start_age <= age && age <= end_age
   end
 end

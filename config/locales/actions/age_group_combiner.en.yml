@@ -1,0 +1,9 @@
+---
+en:
+  age_group_combiner:
+    must_choose_two_different_age_groups: Must choose 2 different age groups
+    must_be_same_gender: Age Groups must be the same gender
+    must_be_same_wheel_size: Age Groups must be the same wheel size
+    must_be_contiguous: Age Groups must be contiguous
+    published: "%{age_group} results are published, unpublish them first"
+    just_combined: "%{first_age_group} or %{second_age_group} has just been combined, please try again"

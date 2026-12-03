@@ -5,7 +5,7 @@ ruby File.open(File.expand_path(".ruby-version", File.dirname(__FILE__))) { |f| 
 git_source(:github) { |name| "https://github.com/#{name}.git" }
 
 gem 'rails', '~> 8.1.3'
-gem 'sprockets', '~> 4.0'
+gem 'sprockets', '~> 4.4'
 
 # Authentication
 gem 'devise'
@@ -57,17 +57,18 @@ gem 'hcaptcha'
 gem 'http_accept_language'
 gem 'order_as_specified'
 gem 'paper_trail'
-gem 'avo'
+gem 'avo', '~> 3.33.2'
 gem 'puma'
 gem 'rake'
 gem 'redis'
 gem 'request_store' # Supports EventConfiguration.singleton
 gem 'ruby-vips' # Image processing for ActiveStorage (replaces ImageMagick)
 gem 'lograge'
+gem 'rack-attack', '~> 6.8.0' # throttles abusive clients; see config/initializers/rack_attack.rb
 gem 'rollbar'
 gem 'rubyzip'
 gem 'sassc-rails' # needed for SCSS compilation (tolk dep + sprockets)
-gem 'sidekiq', '~> 8.1.6' # as per sidekiq recommendations, always lock like this
+gem 'sidekiq', '~> 8.1.7' # as per sidekiq recommendations, always lock like this
 gem 'stripe'
 gem 'webrick'
 
@@ -82,7 +83,7 @@ gem 'tolk', github: 'rdunlop/tolk', branch: 'improve_import_export'
 
 # multi-tenancy
 gem 'pry-rails' # required for apartment console customization
-gem 'pry', github: 'pry/pry', branch: 'master' # Use master branch until > 0.16.0 fixes ruby 4 readline support
+gem 'pry'
 gem 'ros-apartment', require: 'apartment'
 gem 'ros-apartment-sidekiq', require: 'apartment-sidekiq'
 
