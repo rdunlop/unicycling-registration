@@ -146,7 +146,8 @@ jobs:
           command: |
             ECR_URL=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/unicycling-registration
             docker pull $ECR_URL:latest || true
-            docker build --cache-from $ECR_URL:latest \
+            docker build --build-arg BUILDKIT_INLINE_CACHE=1 \
+              --cache-from $ECR_URL:latest \
               -f Dockerfile.production \
               --target production \
               -t $ECR_URL:$CIRCLE_SHA1 \
