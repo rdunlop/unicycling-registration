@@ -15,6 +15,19 @@ other users, or changes records that it did not create.
 
 Port 3000 must be free.
 
+## In CI
+
+`.github/workflows/staging-smoke.yml` runs after each merge to main. It waits for CircleCI's
+`deploy_staging` job, then tests https://regtest.unicycling-software.com. You can also start it by
+hand from the Actions tab, on the main branch.
+
+It does not block the production approval in CircleCI, so check the result before you approve.
+It tests whatever is on staging at that moment: if two merges overlap, that may be the other one.
+
+The secrets are in the `staging-smoke` GitHub environment, which must allow only the `main` branch.
+When you update Playwright, change the version in `package.json`, `package-lock.json`,
+`docker-compose.local.yml` and the workflow together.
+
 ## Logging rules
 
 The CI logs of this repo are public. `smoke.js` prints only step names, fixed messages and HTTP
@@ -25,6 +38,7 @@ unless the host ends in `.localhost`.
 ## Settings
 
 `SMOKE_BASE_URL`, `SMOKE_BASIC_USERNAME`, `SMOKE_BASIC_PASSWORD`, `SMOKE_USER_EMAIL`,
-`SMOKE_USER_PASSWORD`, `SMOKE_ADMIN_EMAIL`, `SMOKE_ADMIN_PASSWORD`.
+`SMOKE_USER_PASSWORD`, `SMOKE_ADMIN_EMAIL`, `SMOKE_ADMIN_PASSWORD`. In CI, all except the base URL
+are secrets.
 
 The convention must have registration open and test mode off.
