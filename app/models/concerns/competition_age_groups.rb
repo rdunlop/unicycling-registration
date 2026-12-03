@@ -76,7 +76,7 @@ module CompetitionAgeGroups
   def no_published_age_group_combinations
     return unless published_age_group_combinations?
 
-    errors.add(:age_group_type_id, "cannot be changed while combined age group results are published, unpublish them first")
+    errors.add(:age_group_type_id, :published_age_group_combinations)
   end
 
   # Combinations are only meaningful for the entries of the previous age group type

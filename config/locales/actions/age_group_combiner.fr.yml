@@ -1,0 +1,15 @@
+---
+"fr":
+  "age_group_combiner":
+    "must_choose_two_different_age_groups": >-
+      Vous devez choisir 2 catégories d'âge différentes
+    "must_be_same_gender": >-
+      Les catégories d'âge doivent être du même genre
+    "must_be_same_wheel_size": >-
+      Les catégories d'âge doivent avoir la même taille de roue
+    "must_be_contiguous": >-
+      Les catégories d'âge doivent être contiguës
+    "published": >-
+      Les résultats de %{age_group} sont publiés, dépubliez-les d'abord
+    "just_combined": >-
+      %{first_age_group} ou %{second_age_group} vient d'être combiné, veuillez réessayer

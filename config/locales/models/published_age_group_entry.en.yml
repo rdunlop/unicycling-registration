@@ -1,0 +1,9 @@
+---
+en:
+  activerecord:
+    errors:
+      models:
+        published_age_group_entry:
+          attributes:
+            base:
+              exactly_one_age_group: Must be published for exactly one age group

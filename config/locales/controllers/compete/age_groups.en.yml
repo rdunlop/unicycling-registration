@@ -1,0 +1,9 @@
+---
+en:
+  controllers:
+    compete:
+      age_groups:
+        combine:
+          combined: Combined %{first_age_group} with %{second_age_group}
+        separate:
+          separated: Separated %{age_groups}

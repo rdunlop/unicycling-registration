@@ -25,3 +25,9 @@ en:
       competition:
         one: Competition
         other: Competitions
+    errors:
+      models:
+        competition:
+          attributes:
+            age_group_type_id:
+              published_age_group_combinations: cannot be changed while combined age group results are published, unpublish them first
