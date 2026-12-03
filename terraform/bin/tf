@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# bin/tf <staging|prod> <terraform args...>
+# bin/tf <staging|prod|global> <terraform args...>
 #
 # The supported way to run Terraform against this project. It:
 #   1. re-initializes the S3 backend for the chosen environment on every run,
-#      so staging and prod state cannot be mixed up;
+#      so staging, prod and global state cannot be mixed up. "global" is the
+#      shared IAM/ECR root in terraform/global and has no ECS service;
 #   2. reads the image currently running in ECS and passes it as image_tag, so a
 #      plan never proposes rolling the app back to a stale tag from tfvars.
 #      Set IMAGE_TAG=<sha> to override (for example, to roll back);
@@ -16,8 +17,8 @@ REGION=us-west-2
 
 ENV_NAME="${1:-}"
 SUBCOMMAND="${2:-}"
-if [[ ! "$ENV_NAME" =~ ^(staging|prod)$ ]] || [ -z "$SUBCOMMAND" ]; then
-  echo "usage: bin/tf <staging|prod> <terraform command> [args...]" >&2
+if [[ ! "$ENV_NAME" =~ ^(staging|prod|global)$ ]] || [ -z "$SUBCOMMAND" ]; then
+  echo "usage: bin/tf <staging|prod|global> <terraform command> [args...]" >&2
   exit 2
 fi
 shift 2
@@ -28,23 +29,32 @@ export ASDF_TERRAFORM_VERSION="${ASDF_TERRAFORM_VERSION:-1.17.0}"
 TF_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$TF_DIR"
 
-if [ -n "${IMAGE_TAG:-}" ]; then
-  TAG="$IMAGE_TAG"
-  SOURCE="IMAGE_TAG override"
+if [ "$ENV_NAME" = "global" ]; then
+  # The global root is its own Terraform root in terraform/global, with no ECS service.
+  cd "$TF_DIR/global"
+  BACKEND_CONFIG="backend.hcl"
+  TAG=""
+  SOURCE="n/a (global root)"
 else
-  TD_ARN=$(aws ecs describe-services \
-    --cluster "$APP-$ENV_NAME" --services "$APP-$ENV_NAME-web" \
-    --region "$REGION" --query 'services[0].taskDefinition' --output text)
-  IMAGE=$(aws ecs describe-task-definition \
-    --task-definition "$TD_ARN" --region "$REGION" \
-    --query 'taskDefinition.containerDefinitions[?name==`web`].image | [0]' --output text)
-  TAG="${IMAGE##*:}"
-  SOURCE="live ECS service $APP-$ENV_NAME-web"
+  BACKEND_CONFIG="$ENV_NAME/backend.tfvars"
+  if [ -n "${IMAGE_TAG:-}" ]; then
+    TAG="$IMAGE_TAG"
+    SOURCE="IMAGE_TAG override"
+  else
+    TD_ARN=$(aws ecs describe-services \
+      --cluster "$APP-$ENV_NAME" --services "$APP-$ENV_NAME-web" \
+      --region "$REGION" --query 'services[0].taskDefinition' --output text)
+    IMAGE=$(aws ecs describe-task-definition \
+      --task-definition "$TD_ARN" --region "$REGION" \
+      --query 'taskDefinition.containerDefinitions[?name==`web`].image | [0]' --output text)
+    TAG="${IMAGE##*:}"
+    SOURCE="live ECS service $APP-$ENV_NAME-web"
+  fi
 fi
 
-terraform init -input=false -reconfigure -backend-config="$ENV_NAME/backend.tfvars" >/dev/null
+terraform init -input=false -reconfigure -backend-config="$BACKEND_CONFIG" >/dev/null
 
-echo "bin/tf: env=$ENV_NAME backend=$ENV_NAME/backend.tfvars image_tag=$TAG ($SOURCE)" >&2
+echo "bin/tf: env=$ENV_NAME backend=$BACKEND_CONFIG image_tag=$TAG ($SOURCE)" >&2
 
 case "$SUBCOMMAND" in
   apply|destroy)
@@ -56,12 +66,18 @@ case "$SUBCOMMAND" in
     ;;
 esac
 
-export TF_VAR_image_tag="$TAG"
+if [ "$ENV_NAME" != "global" ]; then
+  export TF_VAR_image_tag="$TAG"
+fi
 
 case "$SUBCOMMAND" in
   plan|apply|destroy|refresh|import|console)
     # A saved plan file cannot be combined with -var-file, so skip it in that case.
     if [ $# -gt 0 ] && [ -f "$1" ]; then
+      exec terraform "$SUBCOMMAND" "$@"
+    fi
+    # The global root has no terraform.tfvars.
+    if [ "$ENV_NAME" = "global" ]; then
       exec terraform "$SUBCOMMAND" "$@"
     fi
     exec terraform "$SUBCOMMAND" -var-file="$ENV_NAME/terraform.tfvars" "$@"
