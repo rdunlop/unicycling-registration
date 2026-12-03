@@ -82,3 +82,6 @@ app/javascript/vendor/
 script/
 vendor/javascript/
 /public/testing
+
+# Staging smoke test
+/smoke/node_modules/
