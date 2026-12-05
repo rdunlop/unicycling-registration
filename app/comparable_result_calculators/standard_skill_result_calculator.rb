@@ -30,7 +30,7 @@ class StandardSkillResultCalculator
       base_points - skill_score.total_execution_devaluation
     end
 
-    total_score / competitor.standard_skill_scores.count
+    total_score / competitor.standard_skill_scores.size
   end
 
   def eager_load_results_relations(competitors)
@@ -52,7 +52,7 @@ class StandardSkillResultCalculator
     end
 
     # minimum value is 0
-    total_score / competitor.standard_skill_scores.count
+    total_score / competitor.standard_skill_scores.size
   end
 
   private

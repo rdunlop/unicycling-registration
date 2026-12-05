@@ -59,7 +59,7 @@ class FlatlandResultCalculator
   def total_last_trick_points(competitor)
     scores = competitor.scores
 
-    if scores.count <= 2
+    if scores.size <= 2
       return 0
     end
 
