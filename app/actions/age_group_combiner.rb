@@ -23,6 +23,8 @@ class AgeGroupCombiner
       new_entries = first_age_group.age_group_entries.to_a + second_age_group.age_group_entries.to_a -
                     combination.age_group_entries.to_a
       combinations.each(&:destroy!)
+      # A custom name describes the previous age groups of the combination
+      combination.update!(name: nil)
       combination.age_group_entries << new_entries
     end
     competition.reload
@@ -43,6 +45,22 @@ class AgeGroupCombiner
     end
 
     combination.destroy!
+    competition.reload
+
+    true
+  end
+
+  # Give the combination a custom name (a blank name restores the default name)
+  def rename(combination, name)
+    if published?(combination)
+      @error_message = "#{combination} results are published, unpublish them first"
+      return false
+    end
+
+    unless combination.update(name: name)
+      @error_message = combination.errors.full_messages.to_sentence
+      return false
+    end
     competition.reload
 
     true
