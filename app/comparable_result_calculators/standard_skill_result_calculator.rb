@@ -35,8 +35,8 @@ class StandardSkillResultCalculator
 
   def eager_load_results_relations(competitors)
     competitors.includes(
-      :standard_skill_scores,
-      standard_kill_routine: [standard_skill_routine_entries: :standard_skill_entry]
+      standard_skill_scores: :standard_skill_score_entries,
+      members: [registrant: [standard_skill_routine: [standard_skill_routine_entries: :standard_skill_entry]]]
     )
   end
 
