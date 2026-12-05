@@ -2,3 +2,5 @@ fr:
   importers:
     parsers:
       not_enough_columns_csv: "Pas assez de colonnes. Êtes-vous sûr qu'il s'agit d'un fichier séparé par des virgules ou des points-virgules ?"
+      external_result_csv:
+        invalid_status: "Statut « %{status} » invalide à la ligne %{line} (ID %{bib_number}). Valeurs autorisées : %{allowed} (ou vide pour active)"

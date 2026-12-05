@@ -2,3 +2,5 @@ en:
   importers:
     parsers:
       not_enough_columns_csv: "Not enough columns. Are you sure this is a comma- or semicolon-separated file?"
+      external_result_csv:
+        invalid_status: "Invalid status \"%{status}\" on line %{line} (ID %{bib_number}). Allowed values: %{allowed} (or empty for active)"

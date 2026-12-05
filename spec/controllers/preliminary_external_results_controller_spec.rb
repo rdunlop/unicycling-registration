@@ -165,5 +165,27 @@ describe PreliminaryExternalResultsController do
         expect(flash[:alert]).to eq("Please choose a CSV file to import")
       end
     end
+
+    context "with a status column" do
+      let(:test_file_name) { file_fixture("external_results_with_status.csv") }
+
+      it "imports the statuses" do
+        expect do
+          post :import_csv, params: { competition_id: @competition.id, file: test_file }
+        end.to change(ExternalResult, :count).by 4
+        expect(ExternalResult.preliminary.order(:points).map(&:status)).to eq(%w[DQ DQ active active])
+      end
+    end
+
+    context "with an invalid status" do
+      let(:test_file_name) { file_fixture("external_results_with_invalid_status.csv") }
+
+      it "does not import anything" do
+        expect do
+          post :import_csv, params: { competition_id: @competition.id, file: test_file }
+        end.not_to change(ExternalResult, :count)
+        expect(flash[:alert]).to include('Invalid status "DNS" on line 2')
+      end
+    end
   end
 end
