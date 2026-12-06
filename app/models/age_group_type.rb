@@ -61,7 +61,11 @@ class AgeGroupType < ApplicationRecord
   end
 
   def mixed_gender_age_groups?
-    age_group_entries.pluck(:gender).include?("Mixed")
+    if age_group_entries.loaded?
+      age_group_entries.any? { |entry| entry.gender == "Mixed" }
+    else
+      age_group_entries.exists?(gender: "Mixed")
+    end
   end
 
   def age_group_entries_by_age_gender

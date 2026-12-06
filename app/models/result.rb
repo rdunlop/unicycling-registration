@@ -129,32 +129,33 @@ class Result < ApplicationRecord
     end
   end
 
-  def self.create_new!(competitor, new_place, result_type, result_subtype = nil)
-    if new_place == "DQ"
-      new_place = 0
-      status = "DQ"
-    else
-      status = nil
-    end
+  # Save the given places, in bulk.
+  # `places` is an array of [competitor, new_place, result_type, result_subtype],
+  # where new_place is an Integer or "DQ".
+  # The competitors must have their `age_group_result` and `overall_result` associations loaded:
+  # only the results which changed are written.
+  def self.save_places!(places)
+    now = Time.current
+    rows = places.filter_map do |competitor, new_place, result_type, result_subtype|
+      status = new_place == "DQ" ? "DQ" : nil
+      new_place = 0 if new_place == "DQ"
+      # Compare with the value that the database would store
+      result_subtype = type_for_attribute(:result_subtype).cast(result_subtype)
+      existing_result = result_type == "AgeGroup" ? competitor.age_group_result : competitor.overall_result
+      next if existing_result && existing_result.place == new_place && existing_result.status == status && existing_result.result_subtype == result_subtype
 
-    if result_type == "AgeGroup"
-      existing_result = competitor.age_group_result
-    else
-      existing_result = competitor.overall_result
+      { competitor_id: competitor.id, result_type: result_type, place: new_place, status: status, result_subtype: result_subtype, created_at: now, updated_at: now }
     end
+    # Should a result be given twice, keep the last one (as successive saves would have)
+    rows = rows.index_by { |row| row.values_at(:competitor_id, :result_type) }.values
+    return if rows.empty?
 
-    if existing_result
-      if existing_result.place == new_place && existing_result.status == status && existing_result.result_subtype == result_subtype
-        nil
-      else
-        existing_result.place = new_place
-        existing_result.status = status
-        existing_result.result_subtype = result_subtype
-        existing_result.save!
-      end
-    else
-      result = Result.new(competitor: competitor, place: new_place, result_type: result_type, result_subtype: result_subtype, status: status)
-      result.save!
-    end
+    # created_at is only set on insert: on conflict, only the other columns are updated
+    upsert_all(rows, unique_by: %i[competitor_id result_type], update_only: %i[place status result_subtype updated_at], record_timestamps: false)
+
+    # Bulk writes skip the callbacks: invalidate the caches as `after_save` would have
+    timestamp = render_timestamp(now)
+    Rails.cache.write_multi(rows.to_h { |row| [cache_set_key_base(row[:competitor_id]), timestamp] })
+    touch
   end
 end
