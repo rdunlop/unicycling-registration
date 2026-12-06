@@ -2,6 +2,12 @@
 
 = render "combinations_lock", age_group_type: @age_group_type
 
+- custom_order_competitions = @age_group_type.competitions.where(id: AgeGroupPosition.select(:competition_id))
+- if custom_order_competitions.any?
+  %p
+    = t(".custom_order_competitions")
+    = safe_join(custom_order_competitions.map { |competition| link_to(competition, competition_age_groups_path(competition)) }, ", ")
+
 - combined = @age_group_type.combined?
 - cache [@age_group_type, combined] do
   = render "order_warning"
