@@ -68,7 +68,7 @@ gem 'rack-attack', '~> 6.8.0' # throttles abusive clients; see config/initialize
 gem 'rollbar'
 gem 'rubyzip'
 gem 'sassc-rails' # needed for SCSS compilation (tolk dep + sprockets)
-gem 'sidekiq', '~> 8.1.7' # as per sidekiq recommendations, always lock like this
+gem 'sidekiq', '~> 8.1.8' # as per sidekiq recommendations, always lock like this
 gem 'stripe'
 gem 'webrick'
 

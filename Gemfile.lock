@@ -596,7 +596,7 @@ GEM
     select2-rails (4.0.13)
     shoulda-matchers (8.0.1)
       activesupport (>= 7.2)
-    sidekiq (8.1.7)
+    sidekiq (8.1.8)
       connection_pool (>= 3.0.0)
       json (>= 2.16.0)
       logger (>= 1.7.0)
@@ -769,7 +769,7 @@ DEPENDENCIES
   sassc-rails
   select2-rails
   shoulda-matchers
-  sidekiq (~> 8.1.7)
+  sidekiq (~> 8.1.8)
   simple_form
   spreadsheet
   sprockets (~> 4.4)
