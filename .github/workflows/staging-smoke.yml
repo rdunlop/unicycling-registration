@@ -1,0 +1,83 @@
+# After a merge to main, waits for CircleCI to deploy staging, then runs the
+# browser smoke test in smoke/ against it. See smoke/README.md.
+#
+# This repo and its logs are public. The secrets belong to the "staging-smoke"
+# environment, which only main can use. Do not add a pull_request trigger, and
+# do not upload screenshots or traces.
+name: Staging smoke test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # tests whatever is on staging now, without waiting
+
+permissions: {}
+
+jobs:
+  wait_for_deploy:
+    name: Wait for deploy_staging
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      statuses: read
+    steps:
+      - name: Wait for CircleCI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          # Only these jobs lead to the staging deploy. The test jobs do not block it.
+          jobs='build_and_push_docker|migrate_staging|sync_translations_staging|deploy_staging'
+          while true; do
+            statuses=$(gh api "repos/$REPO/commits/$SHA/status?per_page=100" \
+              --jq '.statuses[] | "\(.context) \(.state)"') || statuses=""
+            if grep -qE "^ci/circleci: ($jobs) (failure|error)$" <<< "$statuses"; then
+              echo "The staging deploy failed in CircleCI"
+              exit 1
+            fi
+            if grep -qx "ci/circleci: deploy_staging success" <<< "$statuses"; then
+              echo "Staging is deployed"
+              exit 0
+            fi
+            sleep 30
+          done
+
+  smoke:
+    name: Smoke test
+    needs: wait_for_deploy
+    # A manual run skips the wait.
+    if: ${{ !cancelled() && (needs.wait_for_deploy.result == 'success' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: staging-smoke
+    # One run at a time, because the runs share the same accounts.
+    concurrency:
+      group: staging-smoke
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    container:
+      # Keep this version the same as playwright in smoke/package.json.
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+      options: --ipc=host
+    defaults:
+      run:
+        working-directory: smoke
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: npm ci --ignore-scripts
+      - name: Run the smoke test
+        env:
+          HOME: /root # the browser needs a home folder that its user owns
+          SMOKE_BASE_URL: https://regtest.unicycling-software.com
+          SMOKE_BASIC_USERNAME: ${{ secrets.SMOKE_BASIC_USERNAME }}
+          SMOKE_BASIC_PASSWORD: ${{ secrets.SMOKE_BASIC_PASSWORD }}
+          SMOKE_USER_EMAIL: ${{ secrets.SMOKE_USER_EMAIL }}
+          SMOKE_USER_PASSWORD: ${{ secrets.SMOKE_USER_PASSWORD }}
+          SMOKE_ADMIN_EMAIL: ${{ secrets.SMOKE_ADMIN_EMAIL }}
+          SMOKE_ADMIN_PASSWORD: ${{ secrets.SMOKE_ADMIN_PASSWORD }}
+        run: node smoke.js
