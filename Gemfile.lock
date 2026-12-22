@@ -125,7 +125,7 @@ GEM
     ast (2.4.3)
     autoprefixer-rails (10.6.1.0)
       execjs (~> 2)
-    avo (3.33.4)
+    avo (3.34.6)
       actionview (>= 6.1)
       active_link_to
       activerecord (>= 6.1)
@@ -134,7 +134,7 @@ GEM
       avo-icons (>= 0.1.2)
       docile
       meta-tags
-      pagy (>= 7.0.0, < 43)
+      pagy (>= 7.0.0)
       prop_initializer (>= 0.3.0)
       turbo-rails (>= 2.0.0)
       turbo_power (>= 0.6.0)
@@ -695,7 +695,7 @@ DEPENDENCIES
   acts_as_list
   annotaterb
   autoprefixer-rails
-  avo (~> 3.33.2)
+  avo (~> 3.34.6)
   aws-actionmailer-ses
   aws-sdk-acm
   aws-sdk-elasticloadbalancingv2
