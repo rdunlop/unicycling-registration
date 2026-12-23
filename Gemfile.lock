@@ -787,7 +787,7 @@ DEPENDENCIES
   wkhtmltopdf-binary (= 0.12.6.8)
 
 RUBY VERSION
-  ruby 4.0.6p0
+  ruby 4.0.10p0
 
 BUNDLED WITH
   4.0.16
