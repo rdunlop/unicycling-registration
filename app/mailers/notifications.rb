@@ -1,4 +1,6 @@
 class Notifications < TenantAwareMailer
+  self.delivery_job = SesMailDeliveryJob
+
   def send_feedback(feedback_id)
     @feedback = Feedback.find(feedback_id)
     mail to: EventConfiguration.singleton.contact_email.presence,

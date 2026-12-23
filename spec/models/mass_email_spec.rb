@@ -139,6 +139,34 @@ describe MassEmail do
       email.send_emails
       expect(ActionMailer::Base.deliveries.first.bcc).to include(user.email)
     end
+
+    describe "pacing" do
+      let(:addresses) { Array.new(100) { |i| "example#{i}@example.com" } }
+      let(:queue) { ActiveJob::Base.queue_adapter }
+
+      before do
+        queue.perform_enqueued_jobs = false
+        queue.perform_enqueued_at_jobs = false
+        allow(Rails.configuration).to receive(:mass_email_recipients_per_second).and_return(5.0)
+        freeze_time
+      end
+
+      def delays
+        email.send_emails
+        queue.enqueued_jobs.map { |job| (job[:at] - Time.current.to_f).round(1) }
+      end
+
+      it "spreads groups of 40 recipients out at the set rate" do
+        # 101 recipients (including the sender), at 5 per second
+        expect(delays).to eq([0.0, 8.0, 16.0])
+      end
+
+      it "spreads individual emails out at the set rate" do
+        allow(Rails.configuration).to receive(:individual_email_sending).and_return(true)
+
+        expect(delays).to eq(Array.new(101) { |i| (i / 5.0).round(1) })
+      end
+    end
   end
 end
 
