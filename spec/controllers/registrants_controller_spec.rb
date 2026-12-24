@@ -195,6 +195,45 @@ describe RegistrantsController do
       expect(response).to redirect_to(root_path)
     end
 
+    context "with an incomplete registrant who is missing a required event choice" do
+      let!(:registrant) { FactoryBot.create(:competitor, user: @user, status: "events") }
+      let(:event) { FactoryBot.create(:event) }
+
+      before do
+        FactoryBot.create(:event_choice, event: event, cell_type: "text")
+        FactoryBot.create(:registrant_event_sign_up, registrant: registrant, event: event, event_category: event.event_categories.first)
+      end
+
+      it "marks the registrant as deleted" do
+        expect(registrant.reload).to be_invalid
+
+        delete :destroy, params: { id: registrant.to_param }
+
+        expect(registrant.reload.deleted).to eq(true)
+        expect(flash[:notice]).to eq("Registrant deleted")
+      end
+
+      it "still runs the callbacks which follow a save" do
+        member = FactoryBot.create(:member, registrant: registrant)
+        member.update_column(:updated_at, 1.day.ago)
+
+        delete :destroy, params: { id: registrant.to_param }
+
+        expect(member.reload.updated_at).to be > 1.minute.ago
+      end
+    end
+
+    it "does not delete a registrant who has completed payments" do
+      registrant = FactoryBot.create(:competitor, user: @user)
+      payment = FactoryBot.create(:payment, completed: true)
+      FactoryBot.create(:payment_detail, registrant: registrant, payment: payment)
+
+      delete :destroy, params: { id: registrant.to_param }
+
+      expect(registrant.reload.deleted).to eq(false)
+      expect(flash[:alert]).to eq("Error deleting registrant")
+    end
+
     describe "as normal user" do
       before do
         sign_in @user
