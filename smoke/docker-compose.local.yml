@@ -1,0 +1,35 @@
+# Used by run-local, on top of the main docker-compose.yml.
+# These passwords are only for a throwaway local database.
+services:
+  app:
+    environment: &smoke_env
+      BASIC_AUTH_USERNAME: smoke
+      BASIC_AUTH_PASSWORD: local-basic-pass
+      SMOKE_USER_EMAIL: smoke-user@example.com
+      SMOKE_USER_PASSWORD: local-user-pass
+      SMOKE_ADMIN_EMAIL: smoke-admin@example.com
+      SMOKE_ADMIN_PASSWORD: local-admin-pass
+
+  smoke:
+    image: mcr.microsoft.com/playwright:v1.65.1-noble
+    profiles: [smoke]
+    init: true
+    ipc: host
+    network_mode: service:app
+    working_dir: /smoke
+    volumes:
+      - ./smoke:/smoke
+      - smoke_node_modules:/smoke/node_modules
+    environment:
+      <<: *smoke_env
+      SMOKE_BASE_URL: http://smoke.localhost:3000
+      SMOKE_BASIC_USERNAME: smoke
+      SMOKE_BASIC_PASSWORD: local-basic-pass
+      SMOKE_DEBUG: "${SMOKE_DEBUG:-}"
+    # Node, unlike Chromium, does not resolve *.localhost by itself.
+    command: >
+      bash -c "(grep -q smoke.localhost /etc/hosts || echo 127.0.0.1 smoke.localhost >> /etc/hosts)
+      && npm ci --silent && node smoke.js"
+
+volumes:
+  smoke_node_modules: {}

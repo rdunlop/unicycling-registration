@@ -6,3 +6,4 @@ spec
 .git
 .circleci
 coverage
+smoke
