@@ -140,6 +140,10 @@ describe MassEmail do
       expect(ActionMailer::Base.deliveries.first.bcc).to include(user.email)
     end
 
+    it "paces to 10 recipients per second by default" do
+      expect(Rails.configuration.mass_email_recipients_per_second).to eq(10.0)
+    end
+
     describe "pacing" do
       let(:addresses) { Array.new(100) { |i| "example#{i}@example.com" } }
       let(:queue) { ActiveJob::Base.queue_adapter }

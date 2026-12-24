@@ -120,9 +120,9 @@ module Workspace
     config.individual_email_sending = ENV['INDIVIDUAL_EMAIL_SENDING'] == "true"
 
     # Mass emails are paced to this many recipients per second, to stay under the
-    # Amazon SES maximum send rate (which other emails also count against).
+    # Amazon SES maximum send rate of 14 (which other emails also count against).
     mass_email_rate = ENV["MASS_EMAIL_RECIPIENTS_PER_SECOND"].to_f
-    config.mass_email_recipients_per_second = mass_email_rate.positive? ? mass_email_rate : 3.0
+    config.mass_email_recipients_per_second = mass_email_rate.positive? ? mass_email_rate : 10.0
 
     config.cache_instrumentation_enabled = ENV["CACHE_INSTRUMENTATION"].present?
   end
