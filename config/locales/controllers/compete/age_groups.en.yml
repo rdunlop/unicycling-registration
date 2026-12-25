@@ -7,3 +7,5 @@ en:
           combined: Combined %{first_age_group} with %{second_age_group}
         separate:
           separated: Separated %{age_groups}
+        reset_order:
+          reset: Age groups ordered as %{age_group_type}
