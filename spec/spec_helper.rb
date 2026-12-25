@@ -38,6 +38,9 @@ RSpec.configure do |config|
   config.example_status_persistence_file_path = "examples.txt"
 
   config.render_views
+
+  # Benchmarks are slow: only run them when explicitly requested
+  config.filter_run_excluding :benchmark unless ENV["BENCHMARK"]
   # ## Mock Framework
   #
   # If you prefer to use mocha, flexmock or RR, uncomment the appropriate line:

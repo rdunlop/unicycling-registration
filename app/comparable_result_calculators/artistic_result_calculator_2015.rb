@@ -1,4 +1,6 @@
 class ArtisticResultCalculator2015
+  include TechnicalJudgeTypeLookup
+
   # describes whether the given competitor has any results associated
   def competitor_has_result?(competitor)
     competitor.scores.any?
@@ -19,8 +21,7 @@ class ArtisticResultCalculator2015
   end
 
   def competitor_tie_break_comparable_result(competitor)
-    jt = JudgeType.find_by(name: "Technical", event_class: competitor.competition.event_class) # TODO: this should be properly identified
-    total_points_for_judge_type(competitor, jt)
+    total_points_for_judge_type(competitor, technical_judge_type(competitor.competition.event_class))
   end
 
   def eager_load_results_relations(competitors)

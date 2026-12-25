@@ -210,7 +210,9 @@ class Competitor < ApplicationRecord
   end
 
   def comparable_tie_break_score
-    scoring_calculator.competitor_tie_break_comparable_result(self)
+    return @comparable_tie_break_score if defined?(@comparable_tie_break_score)
+
+    @comparable_tie_break_score = scoring_calculator.competitor_tie_break_comparable_result(self)
   end
 
   def place
@@ -431,7 +433,7 @@ class Competitor < ApplicationRecord
       else
         # If the percentage of ineligible members is greater than `rule_for_ineligible_competitors`,
         # then the competitor is considered as ineligible
-        percentage = 100.0 * members.filter(&:ineligible?).count.to_f / members.count
+        percentage = 100.0 * members.select(&:ineligible?).size / members.size
         percentage > (100 - rule_for_ineligible_competitors)
       end
     end

@@ -43,7 +43,8 @@ class DistanceAttemptManager
 
   def max_successful_distance_attempt
     Rails.cache.fetch("#{distance_attempt_cache_key_base}/max_successful_distance_attempt") do
-      distance_attempts.find_by(fault: false)
+      # in memory, so that eager-loaded attempts are used (they are ordered by distance DESC)
+      distance_attempts.find { |attempt| !attempt.fault? }
     end
   end
 

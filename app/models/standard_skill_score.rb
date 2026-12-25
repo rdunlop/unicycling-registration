@@ -30,19 +30,19 @@ class StandardSkillScore < ApplicationRecord
   end
 
   def wave_count
-    standard_skill_score_entries.sum(:wave)
+    standard_skill_score_entries.sum(&:wave)
   end
 
   def line_count
-    standard_skill_score_entries.sum(:line)
+    standard_skill_score_entries.sum(&:line)
   end
 
   def cross_count
-    standard_skill_score_entries.sum(:cross)
+    standard_skill_score_entries.sum(&:cross)
   end
 
   def circle_count
-    standard_skill_score_entries.sum(:circle)
+    standard_skill_score_entries.sum(&:circle)
   end
 
   def total_execution_devaluation

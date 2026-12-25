@@ -20,11 +20,8 @@ class StandardSkillRoutine < ApplicationRecord
   has_many :standard_skill_routine_entries, -> { order "position" }, dependent: :destroy
 
   def total_skill_points
-    total = 0
-    standard_skill_routine_entries.includes(:standard_skill_entry).find_each do |entry|
-      total += entry.standard_skill_entry.points unless entry.standard_skill_entry.nil?
-    end
-    total
+    # in memory, so that eager-loaded entries are used
+    standard_skill_routine_entries.sum { |entry| entry.standard_skill_entry.nil? ? 0 : entry.standard_skill_entry.points }
   end
 
   def add_standard_skill_routine_entry(params)
