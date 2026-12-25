@@ -34,4 +34,24 @@ RSpec.describe "request logging", type: :request do
     expect(entry["path_with_query"]).not_to include("super-secret-token")
     expect(entry).to have_key("user_id")
   end
+
+  # Uses a JSON route. Pages still raise while rendering their asset tags,
+  # which call request.local?, and Rollbar ignores that error.
+  it "logs a request with conflicting IP headers without an IP instead of raising" do
+    blob = { filename: "a.png", byte_size: 1, checksum: "abc", content_type: "image/png" }
+
+    entries = lograge_lines do
+      post "/rails/active_storage/direct_uploads",
+           params: { blob: blob }, as: :json,
+           headers: { "Client-Ip" => "198.51.100.1", "X-Forwarded-For" => "203.0.113.7" }
+    end
+
+    expect(response).to have_http_status(:ok)
+
+    entry = entries.find { |e| e["controller"] == "ActiveStorage::DirectUploadsController" }
+
+    expect(entry).to be_present
+    expect(entry["ip"]).to be_nil
+    expect(entry["forwarded_for"]).to eq("203.0.113.7")
+  end
 end

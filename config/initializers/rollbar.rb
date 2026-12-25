@@ -30,6 +30,7 @@ Rollbar.configure do |config|
   # config.exception_level_filters.merge!('MyCriticalException' => 'critical')
   config.exception_level_filters.merge!("Errors::TenantNotFound" => "ignore",
                                         "ActionController::BadRequest" => "ignore",
+                                        "ActionDispatch::RemoteIp::IpSpoofAttackError" => "ignore",
                                         "ActiveRecord::RecordNotFound" => "ignore",
                                         "ActionDispatch::Http::MimeNegotiation::InvalidType" => "ignore",
                                         "AbstractController::ActionNotFound" => "ignore",
