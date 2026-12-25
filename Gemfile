@@ -92,7 +92,7 @@ gem 'acts_as_list'
 gem 'carrierwave'
 gem 'carrierwave-aws', '1.6.0'
 gem 'carrierwave-i18n'
-gem 'globalize', "~> 7.1"
+gem 'globalize', "~> 8.0"
 gem 'nilify_blanks'
 gem 'validates_email_format_of'
 gem 'virtus'
