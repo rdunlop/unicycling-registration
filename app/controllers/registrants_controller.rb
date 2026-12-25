@@ -108,10 +108,8 @@ class RegistrantsController < ApplicationController
   # DELETE /registrants/1
   # DELETE /registrants/1.json
   def destroy
-    @registrant.deleted = true
-
     respond_to do |format|
-      if @registrant.save
+      if @registrant.soft_delete
         format.html { redirect_to root_path, notice: 'Registrant deleted' }
         format.json { head :no_content }
       else

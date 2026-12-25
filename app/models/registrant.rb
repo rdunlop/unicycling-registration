@@ -43,6 +43,7 @@
 class Registrant < ApplicationRecord
   include Eligibility
   include Representable
+  include SoftDeletion
   include CachedModel
   include CalculatedAge
   extend OrderAsSpecified
@@ -114,7 +115,6 @@ class Registrant < ApplicationRecord
   validates :bib_number, uniqueness: true
   validates :registrant_type, inclusion: { in: RegistrantType::TYPES }, presence: true
   validates :ineligible, :deleted, inclusion: { in: [true, false] } # because it's a boolean
-  validate :no_payments_when_deleted
   before_validation :set_access_code
   validates :access_code, presence: true
 
@@ -681,12 +681,6 @@ class Registrant < ApplicationRecord
 
   def set_sorted_last_name
     self.sorted_last_name = ActiveSupport::Inflector.transliterate(last_name).downcase if last_name
-  end
-
-  def no_payments_when_deleted
-    if paid_details.count.positive? && deleted?
-      errors.add(:base, "Cannot delete a registration which has completed payments (refund them before deleting the registrant)")
-    end
   end
 
   # indicate whether this registrant needs to set a default_wheel_size
