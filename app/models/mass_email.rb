@@ -27,21 +27,19 @@ class MassEmail < ApplicationRecord
   validates :sent_by, presence: true
   validates :subject, :body, presence: true
 
+  # SES limits how many recipients can be sent to per second, so the jobs
+  # are scheduled to stay under mass_email_recipients_per_second.
   def send_emails
     if Rails.configuration.individual_email_sending
       # send emails individually
-      addresses.each_slice(10).with_index do |addresses, index|
-        # wait a few second for set of emails to prevent hitting SES Rate limit
-        addresses.each do |address|
-          opt_out_code = MailOptOut.create_if_not_present(address).opt_out_code
-          Notifications.send_mass_email(subject, body, [address], opt_out_code, reply_to_addresses).deliver_later(wait: index.seconds * 3)
-        end
+      addresses.each_with_index do |address, index|
+        opt_out_code = MailOptOut.create_if_not_present(address).opt_out_code
+        Notifications.send_mass_email(subject, body, [address], opt_out_code, reply_to_addresses).deliver_later(wait: send_delay(index))
       end
     else
       # Send emails in groups of 40
-      addresses.each_slice(40).with_index do |addresses, index|
-        # wait a few second for each email to prevent hitting SES Rate limit
-        Notifications.send_mass_email(subject, body, addresses, nil, reply_to_addresses).deliver_later(wait: index.seconds * 3)
+      addresses.each_slice(40).with_index do |group, index|
+        Notifications.send_mass_email(subject, body, group, nil, reply_to_addresses).deliver_later(wait: send_delay(index * 40))
       end
     end
   end
@@ -61,6 +59,11 @@ class MassEmail < ApplicationRecord
   end
 
   private
+
+  # How long to wait before sending, given how many recipients are ahead in line
+  def send_delay(recipients_before)
+    (recipients_before / Rails.configuration.mass_email_recipients_per_second).seconds
+  end
 
   def addresses
     ([sent_by.email] + email_addresses).uniq
