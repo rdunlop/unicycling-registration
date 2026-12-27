@@ -26,6 +26,14 @@ executors:
           POSTGRES_PASSWORD: password
 
 commands:
+  install_gems:
+    description: Restore the cached bundle of gems, then install any that are missing.
+    steps:
+      - restore_cache:
+          key: badges-gemfile-cache-{{ checksum "Gemfile.lock" }}
+      - run: bundle config set without 'development'
+      - run: bundle install --jobs=4 --retry=3
+
   assume_ci_role:
     description: >-
       Exchange the CircleCI OIDC token for short-lived credentials for
@@ -77,11 +85,7 @@ jobs:
       - checkout
 
       # Gems
-      # Restore the bundle of gems
-      - restore_cache:
-          key: badges-gemfile-cache-{{ checksum "Gemfile.lock" }}
-      - run: bundle config set without 'development'
-      - run: bundle install --jobs=4 --retry=3
+      - install_gems
 
       - save_cache:
           key: badges-gemfile-cache-{{ checksum "Gemfile.lock" }}
@@ -251,10 +255,6 @@ workflows:
           executor: my_executor
           requires:
             - build
-      - tablexi/bundle_audit:
-          executor: my_executor
-          requires:
-            - build
       - tablexi/check_db_schema:
           executor: my_executor
           requires:
@@ -271,7 +271,6 @@ workflows:
             - build_and_push_docker
             - rspec
             - tablexi/rubocop
-            - tablexi/bundle_audit
             - tablexi/check_db_schema
           filters:
             branches:
@@ -295,6 +294,17 @@ workflows:
             branches:
               only:
                 - main
+
+  # Gem security warnings. A workflow of its own, so that a failure shows as a failed
+  # check without failing build_test_deploy, which gates merges and the staging deploy.
+  bundle_audit:
+    jobs:
+      - tablexi/bundle_audit:
+          executor: my_executor
+          # No build job here to provide a workspace, so get the code and gems first.
+          pre-steps:
+            - checkout
+            - install_gems
 
   # Prod release. Triggered by a v* tag on a commit that is on main and passed staging.
   release_prod:
