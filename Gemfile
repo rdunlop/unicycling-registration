@@ -111,8 +111,8 @@ end
 group :test do
   gem 'capybara'
   gem 'codeclimate_circle_ci_coverage'
+  gem 'cuprite' # drives headless Chrome for js: true specs
   gem 'database_cleaner'
-  gem 'poltergeist'
   gem 'rspec_junit_formatter' # per circleCI https://circleci.com/docs/test-metadata
   gem 'rspec-rails'
 

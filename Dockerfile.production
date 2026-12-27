@@ -88,6 +88,7 @@ RUN apt-get update -qq \
    build-essential libpq-dev \
    postgresql-client \
    vim git \
+   chromium \
 && ARCH=$(dpkg --print-architecture) \
 && curl -fsSL "https://github.com/wkhtmltopdf/packaging/releases/download/${WKHTMLTOPDF_VERSION}/wkhtmltox_${WKHTMLTOPDF_VERSION}.bookworm_${ARCH}.deb" -o /tmp/wkhtmltox.deb \
 && dpkg -i /tmp/wkhtmltox.deb \

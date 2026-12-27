@@ -449,6 +449,20 @@ or to run each type of test separately
     bundle exec rake spec:integration
     bundle exec rake spec:api
 
+Browser specs
+-------------
+
+Specs tagged `js: true` (in `spec/features/javascript`) run the page's JavaScript
+in headless Chrome. They are part of the normal suite. In the Docker container,
+Chromium is installed in the image, so rebuild it once after pulling:
+
+    docker-compose build app
+    docker-compose run --rm app bundle exec rspec spec/features/javascript
+
+Outside Docker, install Chrome or Chromium (set `BROWSER_PATH` if it is not
+found). A JavaScript error on the page fails the spec. Requests to other sites
+are blocked.
+
 
 
 In order to create a database backup from production for use on your development
