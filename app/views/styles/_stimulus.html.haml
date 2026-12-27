@@ -1,0 +1,31 @@
+= render layout: "styles/example", locals: { id: "matching-categories", title: "Keep event categories matching", script: "controllers/entries_matching_controller.js", used_on: "a registrant's Events step" } do
+  %p Choose "Expert" in one, then "Novice" in the other.
+  %div{ data: { controller: "entries-matching", entries_matching_groups_value: [[1, 3], [2, 4]] } }
+    = label_tag :styles_100m, "100m"
+    = select_tag :styles_100m, options_for_select([["Expert", 1], ["Novice", 2]]), include_blank: true, data: { entries_matching_target: "eventCategoryElement" }
+    = label_tag :styles_400m, "400m"
+    = select_tag :styles_400m, options_for_select([["Expert", 3], ["Novice", 4]]), include_blank: true, data: { entries_matching_target: "eventCategoryElement" }
+
+= render layout: "styles/example", locals: { id: "pronouns", title: "Pronouns choose the competitive gender", script: "controllers/pronouns_gender_controller.js and block_displayer.js", used_on: "a registrant's first step (Base Details)" } do
+  %p The gender is only filled in while neither gender is chosen. "Other" shows a text box.
+  %fieldset{ data: { controller: "pronouns-gender", pronouns_gender_gender_element_name_value: "registrant[gender]" } }
+    - [["she_her", "She/Her", "Female", nil], ["they_them", "They/Them", nil, nil], ["he_him", "He/Him", "Male", nil], ["other", "Other", nil, "styles_other_pronoun"]].each do |value, label, gender, block|
+      = radio_button_tag "registrant[pronouns]", value, false, class: "js--displayIfChecked", data: { pronouns_gender_target: "pronounElement", pronouns_gender_value: gender, displayblock: block }
+      = label_tag "registrant_pronouns_#{value}", label
+    .styles_other_pronoun
+      = label_tag :styles_other_pronoun, "Other pronoun"
+      = text_field_tag :styles_other_pronoun
+    %div
+      - ["Female", "Male"].each do |gender|
+        = radio_button_tag "registrant[gender]", gender, false
+        = label_tag "registrant_gender_#{gender}", gender
+
+= render layout: "styles/example", locals: { id: "reply-to-list", title: "Live reply-to list", script: "controllers/mass_email_reply_to_controller.js", used_on: "Mass E-Mails (/emails)" } do
+  %div{ data: { controller: "mass-email-reply-to", "mass-email-reply-to-contact-email-value": "contact@example.com", "mass-email-reply-to-user-email-value": "me@example.com" } }
+    %b Reply-to:
+    %span{ data: { "mass-email-reply-to-target": "display" } } contact@example.com
+    .mass-email-reply-to
+      = check_box_tag :styles_include_my_email, "1", false, data: { "mass-email-reply-to-target": "checkbox", action: "change->mass-email-reply-to#update" }
+      = label_tag :styles_include_my_email, "Include my email in the reply-to list"
+      = label_tag :styles_additional_emails, "Additional reply-to emails"
+      = text_field_tag :styles_additional_emails, nil, data: { "mass-email-reply-to-target": "additional", action: "input->mass-email-reply-to#update" }

@@ -1,5 +1,13 @@
+%h1#contents Styles and interactions
+
+- { "Styles" => [["welcome", "Welcome"], ["headers", "Headers"], ["banners", "Banners"], ["links", "Links"], ["text", "Text"], ["buttons", "Buttons"], ["help", "Help"], ["form-elements", "Form Elements"], ["old-forms", "Forms (old-style markup)"], ["forms", "Forms"], ["breadcrumbs", "Breadcrumbs"], ["registration-choices", "Registration Choices"], ["registration-periods", "Registration Periods"], ["event-choices", "Event Choices"]], "Interactions" => [["sortable-tables", "Sortable tables"], ["searchable-tables", "Searchable tables"], ["drag-rows", "Drag to re-order rows"], ["drag-heats", "Drag to re-order heat lanes"], ["select-boxes", "Searchable select boxes"], ["date-pickers", "Date and time pickers"], ["popups", "Pop-up windows"], ["popup-test-url", "Pop-up of a typed address"], ["nested-rows", "Add and remove rows"], ["nested-dates", "Added row with the next date"], ["nested-select-boxes", "Added row with a select box"], ["nested-autofocus", "Added row takes the cursor"], ["unsaved-changes", "Unsaved changes warning"], ["inline-editing", "Edit in place"], ["show-on-check", "Show on radio button"], ["show-on-select", "Show by select box"], ["show-on-click", "Show or hide on click"], ["show-breakdown", "Show details button"], ["show-other-payments", "Other payment options"], ["show-by-permission", "Show permitted links"], ["enable-by-checkbox", "Enable with a checkbox"], ["event-choice-form", "Event choice type"], ["disabled-event", "Disabled event"], ["clear-event-choices", "Uncheck clears choices"], ["payment-total", "Payment total, select all"], ["row-total", "Cost plus tax"], ["select-competitors", "Select competitors"], ["confirm-links", "Confirm and delete links"], ["remote-links", "Remote links and flash highlight"], ["refresh-status", "Re-check status"], ["load-states", "Load states of a country"], ["copy-address", "Copy an address"], ["highlight-matching", "Highlight matching"], ["highlight-duplicates", "Highlight repeats"], ["highlight-blank", "Highlight empty or filled"], ["shrink-to-fit", "Shrink to fit"], ["tooltips", "Tooltips"], ["tab-panels", "Tabs"], ["dismissable-banners", "Dismissable banners"], ["menus", "Menus"], ["matching-categories", "Matching event categories"], ["pronouns", "Pronouns and gender"], ["reply-to-list", "Live reply-to list"], ["editor", "Rich text editor"]] }.each do |group, entries|
+  %h3= group
+  %ul.styles_contents
+    - entries.each do |anchor, name|
+      %li= link_to name, "##{anchor}"
+
 // Welcome
-%h2.style_head Welcome (Logged-out)
+%h2.style_head{ id: "welcome" } Welcome (Logged-out)
 .base_details
   .title Welcome to the Unicycling Convention
   %div Which is at location
@@ -8,14 +16,14 @@
 %h1.event_title Unicon 20000 Registration
 
 // Headers
-%h2.style_head Headers
+%h2.style_head{ id: "headers" } Headers
 
 %h1 Level 1 Header
 
 %h2 Level 2 Header
 
 // Banners
-%h2.style_head Banners
+%h2.style_head{ id: "banners" } Banners
 
 .alert-box.callout.alert.top_banner Alert Banner
 .alert-box.callout.secondary.top_banner Secondary Banner
@@ -46,7 +54,7 @@
     %li Error 1
     %li Error 2
 // Links
-%h2.style_head Links
+%h2.style_head{ id: "links" } Links
 
 %a{href: "#"} Normal Link
 %br
@@ -63,7 +71,7 @@
 %a.spectator_link{href: '#'} Jim Spectator
 %br
 // Text
-%h2.style_head Text
+%h2.style_head{ id: "text" } Text
 
 .paid Paid Text
 %br
@@ -74,7 +82,7 @@
 %h3#error_explanation Unable to change reg fee after registrant has paid
 
 // Buttons
-%h2.style_head Buttons
+%h2.style_head{ id: "buttons" } Buttons
 
 %a.competitor_button Competitor Button
 %br
@@ -127,12 +135,12 @@ Registrant Expense Items
 %input.button.sold_out{ disabled: true, type: 'submit', value: 'Sold Out' }
 
 // Help
-%h2.style_head Help
+%h2.style_head{ id: "help" } Help
 
 .help_bubble{ title: "This is some help text" }
 
 // Form Elements
-%h2.style_head Form Elements
+%h2.style_head{ id: "form-elements" } Form Elements
 
 .field.field_with_errors
   %label Label with error
@@ -196,7 +204,7 @@ Registrant Expense Items
   %label{ for: 'end_datetime' } DateTimePicker Date chooser
   %input{ type: "text", class: 'datetimepicker', value: "2015/05/20 11:30", id: 'end_datetime' }
 
-%h2.style_head Forms (old-style markup)
+%h2.style_head{ id: "old-forms" } Forms (old-style markup)
 
 %fieldset.data_block.fieldset
   %legend This is the legend
@@ -228,7 +236,7 @@ Registrant Expense Items
 
 %br
 
-%h2.style_head Forms
+%h2.style_head{ id: "forms" } Forms
 
 %fieldset.form__fieldset
   %h3 This is the new header
@@ -265,7 +273,7 @@ Registrant Expense Items
     %label.label--checkbox{ for: 'the_checkbox2' } Checkbox label
 
 // Breadcrumbs
-%h2.style_head Breadcrumbs
+%h2.style_head{ id: "breadcrumbs" } Breadcrumbs
 
 %ul.breadcrumbs
   %li
@@ -274,7 +282,7 @@ Registrant Expense Items
     %a Second Breadcrumb
 
 // RegistrationType Choices
-%h2.style_head Registration Choices
+%h2.style_head{ id: "registration-choices" } Registration Choices
 .pricing_options
   .pricing_option.recommended
     %h3.recommended_title Recommended
@@ -296,7 +304,7 @@ Registrant Expense Items
     %a.noncompetitor_button Start Non-Comp Reg
 
 // Registration Periods
-%h2.style_head Registration Periods
+%h2.style_head{ id: "registration-periods" } Registration Periods
 .data_block
   %fieldset.registration_period_block
     %legend Reg Periods
@@ -310,5 +318,23 @@ Registrant Expense Items
           %td.registration_closes_notice
             Registration Closes Dec 31, 2000
 
-%h2.style_head Event Choices
+%h2.style_head{ id: "event-choices" } Event Choices
 = render "/attending/preview"
+
+= render "styles/tables"
+= render "styles/drag_sort"
+= render "styles/select_boxes"
+= render "styles/date_pickers"
+= render "styles/popups"
+= render "styles/nested_rows"
+= render "styles/unsaved_changes"
+= render "styles/inline_editing"
+= render "styles/show_hide"
+= render "styles/enable_disable"
+= render "styles/select_all"
+= render "styles/links_with_actions"
+= render "styles/address"
+= render "styles/highlighting"
+= render "styles/tooltips_tabs"
+= render "styles/stimulus"
+= render "styles/editor"

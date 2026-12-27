@@ -1,0 +1,24 @@
+= render layout: "styles/example", locals: { id: "confirm-links", title: "Confirm and delete links", script: "jquery_ujs", used_on: "My songs, \"Remove\" (/registrants/:registrant_id/songs)" } do
+  %p= link_to "Delete", demo_styles_path, method: :delete, data: { confirm: t("are_you_sure") }
+  %p= link_to "Toggle (a link which sends a PUT)", demo_styles_path, method: :put
+  = form_tag demo_styles_path, class: "no_dirty_check" do
+    = submit_tag "Clear Table", data: { confirm: "DELETE. Are you sure?" }, class: "tiny alert button"
+    = submit_tag "Submit (greys out while it is sent)", class: "button", data: { disable_with: "Sending..." }
+
+= render layout: "styles/example", locals: { id: "remote-links", title: "Links and forms which update the page", script: "jquery_ujs, with flash_highlight.js in the reply", used_on: "Organization Memberships (/organization_memberships), Best Times and the data entry pages" } do
+  #styles_flash_target.callout This box flashes when the server replies.
+  %p
+    = link_to "Flash yellow", demo_styles_path(flash: "yellow"), remote: true, method: :post
+    |
+    = link_to "Flash green", demo_styles_path(flash: "green"), remote: true, method: :put
+    |
+    = link_to "Flash red", demo_styles_path(flash: "red"), remote: true, method: :delete, data: { confirm: t("are_you_sure") }
+  = form_tag demo_styles_path(flash: "yellow"), remote: true, class: "no_dirty_check" do
+    = text_field_tag :styles_remote, "lookup"
+    = submit_tag "Lookup", class: "button", data: { disable_with: false }
+
+= render layout: "styles/example", locals: { id: "refresh-status", title: "Re-check a status, then reload", script: "organization_member_refresher.js and jquery_ujs", used_on: "a registrant's Contact Details step" } do
+  .row.js--organization_member_status
+    Status: Unconfirmed
+  = link_to "Re-check status (reloads the page after 5 seconds)", demo_styles_path, remote: true, method: :put, class: "js--organization_member_status_refresh button"
+  .js--organization_member_refresh_notice.is--hidden Checking. The page will reload.

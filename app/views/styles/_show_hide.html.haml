@@ -1,0 +1,37 @@
+= render layout: "styles/example", locals: { id: "show-on-check", title: "Show a block when a radio button is chosen", script: "block_displayer.js", used_on: "a competition's edit page (choose where competitors come from)" } do
+  = radio_button_tag :competition_source, "registration", false, class: "js--displayIfChecked", data: { displayblock: "js--registrationSourcesForm" }
+  = label_tag :competition_source_registration, "From registration"
+  = radio_button_tag :competition_source, "competition", false, class: "js--displayIfChecked", data: { displayblock: "js--competitionSourcesForm" }
+  = label_tag :competition_source_competition, "From another competition"
+  .js--registrationSourcesForm.callout Registration sources go here.
+  .js--competitionSourcesForm.callout Competition sources go here.
+
+= render layout: "styles/example", locals: { id: "show-on-select", title: "Show blocks which match a select box", script: "block_visible.js and block_visible_based_on_select.js", used_on: "a competition's edit page (Scoring class)" } do
+  = select_tag :styles_scoring_class, options_for_select(["Shortest Time", "Longest Time", "Timed Multi-Lap"]), include_blank: true, class: "js--blockVisibleSource"
+  .js--blockVisibleTarget.callout{ data: { show: ["Shortest Time", "Longest Time"] } } Shown for Shortest Time and Longest Time.
+  .js--blockVisibleTarget.callout{ data: { show: ["Timed Multi-Lap"] } } Shown for Timed Multi-Lap.
+
+= render layout: "styles/example", locals: { id: "show-on-click", title: "Show or hide on click", script: "visibility_toggler.js", used_on: "a payment page (\"Have a coupon?\")" } do
+  .js--toggle.coupon_offer.focus_button{ data: { toggle_target: "#styles_coupon_code_box" } } Have a coupon?
+  #styles_coupon_code_box.is--hidden.callout The coupon box.
+  %p= link_to "Show Advanced Options", "#", class: "js--toggle", data: { toggle_target: "#styles_advanced" }
+  #styles_advanced.is--hidden.callout Advanced options.
+
+= render layout: "styles/example", locals: { id: "show-breakdown", title: "Show details with a button", script: "competitors.js", used_on: "Results, Scores (\"Show Calculation Details\")" } do
+  .js--hiddenToggleMenu.button.secondary Show Calculation Details
+  .js--hiddenToggle.is--hidden.callout The calculation details.
+
+= render layout: "styles/example", locals: { id: "show-other-payments", title: "Show the other payment options", script: "payments.js", used_on: "the on-site payment confirmation page" } do
+  %a.js--showOtherPaymentOptions{ href: "#" } select other item
+  %table.sortable.js--otherPaymentOptions.is--hidden
+    %thead
+      %tr
+        %th Item
+    %tbody
+      %tr
+        %td Another item
+
+= render layout: "styles/example", locals: { id: "show-by-permission", title: "Show only the links the user may use", script: "competitors.js", used_on: "a registrant's page (the page is cached, so links are hidden in the browser)" } do
+  .js--showElement{ data: { key: "styles_allowed" } }
+  .js--showElementTarget.callout{ data: { key: "styles_allowed" } } Shown, because the page has a matching permission element.
+  .js--showElementTarget.callout{ data: { key: "styles_denied" } } You should never see this.

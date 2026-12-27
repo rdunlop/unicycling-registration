@@ -1,0 +1,15 @@
+= render layout: "styles/example", locals: { id: "load-states", title: "Load the states of a country", script: "registrants.js", used_on: "a registrant's Contact Details step" } do
+  .field
+    = label_tag :registrant_contact_detail_attributes_country_residence, "Country of residence"
+    = select_tag "registrant_contact_detail_attributes_country_residence", options_for_select([["United States", "US"], ["Canada", "CA"], ["France", "FR"], ["Iceland", "IS"]]), include_blank: true, class: "chosen-select"
+  .field
+    = label_tag :registrant_contact_detail_attributes_country_representing, "Country representing"
+    = select_tag "registrant_contact_detail_attributes_country_representing", options_for_select([["United States", "US"], ["Canada", "CA"], ["France", "FR"], ["Iceland", "IS"]]), include_blank: true, class: "chosen-select"
+  = render "registrants/subregion_select", from_object: false, parent_region: nil
+
+= render layout: "styles/example", locals: { id: "copy-address", title: "Copy another registrant's address", script: "registrants.js", used_on: "a registrant's Contact Details step" } do
+  %a#copy_address{ href: "#", data: { address: "1 Unicycle Way", city: "Madison", country: "US", zip: "53703", phone: "555-0100", country_residence: "US", country_representing: "US", state: "WI" } } Copy Robin's address
+  - ["address", "city", "zip", "phone"].each do |field|
+    .field
+      = label_tag "registrant_contact_detail_attributes_#{field}", field.humanize
+      = text_field_tag "registrant_contact_detail_attributes_#{field}"

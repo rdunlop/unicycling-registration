@@ -1,0 +1,48 @@
+= render layout: "styles/example", locals: { id: "payment-total", title: "Payment total, with select all and none", script: "total_calculator.js and payments.js", used_on: "a payment page (/payments/new)" } do
+  %table
+    %thead
+      %tr
+        %th Item
+        %th Cost
+        %th.choose_payments
+          %a#unselect_all{ href: "#" }> None
+          \/
+          %a#select_all{ href: "#" } All
+    %tbody
+      - [["T-Shirt", 15], ["Banquet Ticket", 27.5]].each_with_index do |(item, cost), index|
+        %tr
+          %td= item
+          %td= print_formatted_currency(cost)
+          %td.choose_payments
+            = check_box_tag "styles_payment_#{index}", "1", true, class: "delete_payment_item js--costItem", data: { cents: cost * 100 }
+    %tfoot
+      %tr
+        %th
+        %th.js--total
+        %th
+
+= render layout: "styles/example", locals: { id: "row-total", title: "Cost plus tax", script: "total_cost.js", used_on: "Convention Setup, an expense item's edit page" } do
+  = form_tag demo_styles_path, class: "no_dirty_check" do
+    = label_tag :styles_cost, "Cost"
+    = number_field_tag :styles_cost, 10, data: { cost_element: true }
+    = label_tag :styles_tax, "Tax"
+    = number_field_tag :styles_tax, 2, data: { cost_element: true }
+    = label_tag :styles_total, "Total"
+    = text_field_tag :styles_total, nil, disabled: true, data: { cost_total_ancestor: "form" }
+
+= render layout: "styles/example", locals: { id: "select-competitors", title: "Select registrants to make competitors", script: "competitors.js", used_on: "a competition's sign-ups (/competitions/:competition_id/competitors/display_candidates)" } do
+  = link_to "Select members", "#", class: "reg_group_select", data: { registrant_ids: [1, 2] }
+  \/
+  = link_to "Create Competitor from members", "#", class: "reg_group_create", data: { registrant_ids: [2, 3], group_name: "The Wheelers" }
+  = form_tag demo_styles_path, class: "no_dirty_check" do
+    %a#competitor_select_all{ href: "#" }> All
+    \/
+    %a#competitor_unselect_all{ href: "#" } None
+    %table
+      %tbody
+        - ["Scott", "Robin", "Jim"].each_with_index do |name, index|
+          %tr
+            %td= check_box_tag "registrants[]", index + 1, false, class: "registrant_checkbox", id: "styles_registrant_#{index + 1}"
+            %td= name
+    = text_field_tag :group_name, nil, placeholder: "Group Name (optional)"
+    = submit_tag "Create a group", class: "action_button reg_create_form_submit", data: { confirm: "This will create a Single competitor for all chosen registrants. Continue?", disable_with: false }

@@ -1,0 +1,8 @@
+%section.styles_example{ id: id }
+  %h2.style_head= title
+  %p
+    Script: #{script}.
+    Used on: #{used_on}.
+  = yield
+  %p
+    = link_to "Back to the list", "#contents", class: "back_link"

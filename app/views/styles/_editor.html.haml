@@ -1,0 +1,4 @@
+= render layout: "styles/example", locals: { id: "editor", title: "Rich text editor", script: "app/javascript/application.js (Trix and Action Text)", used_on: "Mass E-Mails, Director E-Mails and Convention Setup, Pages" } do
+  %p Attaching a file shows an error here, so that nothing is stored.
+  = form_tag demo_styles_path, class: "no_dirty_check" do
+    = rich_text_area_tag :styles_body, "<p>Some <strong>rich</strong> text.</p>", data: { direct_upload_url: "/styles/uploads_are_disabled" }
