@@ -162,9 +162,7 @@ class Registrant < ApplicationRecord
     validate :check_default_wheel_size_for_age
   end
 
-  # events & event_categories
-  validate :choices_combination_valid, if: :past_step_2?
-  validate :categories_combination_valid, if: :past_step_2?
+  include EventEntriesValidation
 
   # waiver
   validates :online_waiver_acceptance, acceptance: { accept: true }, if: :needs_waiver?
@@ -172,8 +170,6 @@ class Registrant < ApplicationRecord
 
   # contact info
   validates_associated :contact_detail, if: :validated?
-  validates_associated :registrant_best_times, if: :past_step_2?
-
   mount_uploader :medical_certificate, PdfOrImageUploader
   before_save :set_medical_certificate_upload_date
 
@@ -644,17 +640,6 @@ class Registrant < ApplicationRecord
     else
       false
     end
-  end
-
-  # ####################################
-  # Event Choices Validation
-  # ####################################
-  def choices_combination_valid
-    ChoicesValidator.new(self).validate
-  end
-
-  def categories_combination_valid
-    CategoriesValidator.new(self).validate
   end
 
   # Queue a job to query the IUF/USA db for membership information
