@@ -27,9 +27,8 @@ Rails.application.configure do
   # Stop request logs (Rails and lograge) for the load balancer health check.
   config.silence_healthcheck_path = '/healthcheck'
 
-  # Compress CSS using a preprocessor.
   # config.assets.js_compressor = :uglifier
-  config.assets.css_compressor = :sass
+  # The CSS compressor is set in config/initializers/assets.rb
 
   # Do not fallback to assets pipeline if a precompiled asset is missed.
   config.assets.compile = false
