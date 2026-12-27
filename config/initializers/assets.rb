@@ -1,22 +1,12 @@
 # Be sure to restart your server when you modify this file.
 # Version of your assets, change this if you want to expire all your assets.
 Rails.application.config.assets.version = '1.0'
-# Add additional assets to the asset load path
-# Rails.application.config.assets.paths << Emoji.images_path
 
-# Precompile additional assets.
-# application.js, application.css, and all non-JS/CSS in app/assets folder are already added.
-# Rails.application.config.assets.precompile += %w( search.js )
+# importmap-rails adds app/javascript to Sprockets' asset *paths* (so files can be
+# found) but does not add individual files to the precompile list. Without this,
+# Stimulus controllers 404 in production/staging where config.assets.compile = false.
+Rails.application.config.assets.precompile += Dir.glob("app/javascript/controllers/**/*.js").map { |f| f.sub("app/javascript/", "") }
 
-Rails.application.config.assets.precompile += %w[
-  wysiwyg.js
-  pdf.css
-  base_green_blue.css base_green_blue_split2.css
-  base_blue_purple.css base_blue_purple_split2.css
-  base_purple_blue.css base_purple_blue_split2.css
-  base_blue_pink.css base_blue_pink_split2.css
-  controllers/index.js
-  controllers/entries_matching_controller.js
-  controllers/pronouns_gender_controller.js
-]
-Rails.application.config.assets.precompile += %w[vendor/modernizr.js]
+# Similarly, gem-vendored assets resolved via importmap (jquery, foundation from
+# jquery-rails, foundation-rails gems) must be explicitly precompiled in production/staging.
+Rails.application.config.assets.precompile += %w[jquery.js foundation.js]

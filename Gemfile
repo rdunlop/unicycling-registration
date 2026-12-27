@@ -4,8 +4,8 @@ ruby File.open(File.expand_path(".ruby-version", File.dirname(__FILE__))) { |f| 
 
 git_source(:github) { |name| "https://github.com/#{name}.git" }
 
-gem 'rails', '~> 7.1.6'
-gem 'sprockets', '< 4' # Sprockets 4 pain is not worth it.
+gem 'rails', '~> 8.1.3'
+gem 'sprockets', '~> 4.4'
 
 # Authentication
 gem 'devise'
@@ -14,13 +14,15 @@ gem 'pundit'
 gem 'rolify'
 
 # Output reports
+gem 'csv'
 gem 'prawn'
 gem 'matrix'
 gem 'prawn-labels'
 gem 'spreadsheet'
 # ttfunk 1.8.0 has issues with embedded japanese fonts for BagLabels and Award Labels
+# Fix is in master branch but not yet released to RubyGems
 # https://github.com/prawnpdf/ttfunk/issues/102
-gem 'ttfunk', '1.8.0'
+gem 'ttfunk', github: 'prawnpdf/ttfunk'
 gem 'wicked_pdf'
 gem 'wkhtmltopdf-binary', '0.12.6.8'
 
@@ -36,39 +38,39 @@ gem "haml-rails"
 gem 'importmap-rails'
 gem 'jquery-datatables-rails'
 gem 'jquery-rails'
-gem 'jquery-ui-rails', '6.0.1'
 gem 'money-rails'
 gem 'rails-assets-datetimepicker', '2.5.20', source: 'https://rails-assets.org'
 gem 'recaptcha', require: 'recaptcha/rails'
 gem 'select2-rails'
 gem 'simple_form'
 gem 'stimulus-rails'
-gem 'tinymce-rails'
-gem "validates_timeliness", "7.0.0.beta2" # for Ruby 3 support
+gem "validates_timeliness"
 
 # system utils
-gem 'acme-client'
-gem 'apartment_acme_client'
+gem 'aws-actionmailer-ses'
+gem 'aws-sdk-acm'
+gem 'aws-sdk-elasticloadbalancingv2'
 gem 'aws-sdk-rails'
 gem 'dotenv-rails'
-gem 'eye'
 gem 'gaffe'
 gem 'hcaptcha'
 gem 'http_accept_language'
 gem 'order_as_specified'
 gem 'paper_trail'
-gem 'rails_admin', '< 4'
+gem 'avo', '~> 3.35.7'
+gem 'puma'
 gem 'rake'
 gem 'redis'
 gem 'request_store' # Supports EventConfiguration.singleton
+gem 'ruby-vips' # Image processing for ActiveStorage (replaces ImageMagick)
+gem 'lograge'
+gem 'rack-attack', '~> 6.8.0' # throttles abusive clients; see config/initializers/rack_attack.rb
 gem 'rollbar'
 gem 'rubyzip'
-gem 'sassc-rails' # needed by rails_admin
-gem 'sidekiq', '< 8' # as per sidekiq recommendations, always lock like this
+gem 'sassc-rails' # needed for SCSS compilation (tolk dep + sprockets)
+gem 'sidekiq', '~> 8.1.8' # as per sidekiq recommendations, always lock like this
 gem 'stripe'
-gem 'unicorn', require: false
 gem 'webrick'
-gem 'whenever'
 
 # I18n Translation
 # use rdunlop branch which has:
@@ -81,6 +83,7 @@ gem 'tolk', github: 'rdunlop/tolk', branch: 'improve_import_export'
 
 # multi-tenancy
 gem 'pry-rails' # required for apartment console customization
+gem 'pry'
 gem 'ros-apartment', require: 'apartment'
 gem 'ros-apartment-sidekiq', require: 'apartment-sidekiq'
 
@@ -89,7 +92,7 @@ gem 'acts_as_list'
 gem 'carrierwave'
 gem 'carrierwave-aws', '1.6.0'
 gem 'carrierwave-i18n'
-gem 'globalize', github: 'globalize/globalize', branch: 'main'
+gem 'globalize', "~> 7.1"
 gem 'nilify_blanks'
 gem 'validates_email_format_of'
 gem 'virtus'
@@ -100,11 +103,6 @@ gem 'faker' # to support 'sample_data'
 gem 'pg'
 
 gem 'down'  # to download external files
-
-# deployment
-gem 'capistrano', require: false
-gem 'capistrano-rails', require: false
-gem 'capistrano-rvm', require: false
 
 group :naucc, :development, :caching do
   gem 'consistency_fail'
@@ -133,19 +131,11 @@ group :development, :test do
 end
 
 group :unicon, :naucc, :development, :test, :cucumber, :caching do
-  gem 'annotate'
+  gem 'annotaterb'
   gem 'bullet'
   # gem 'brakeman'
   gem 'foreman'
-  gem 'pry'
-  gem 'watchr'
 end
-
-# Gems used only for assets and not required
-# in production environments by default.
-gem 'sass-rails'
-
-gem 'uglifier', '>= 1.0.3'
 
 # To use ActiveModel has_secure_password
 # gem 'bcrypt-ruby', '~> 3.0.0'

@@ -2,35 +2,36 @@
 #
 # Table name: competitions
 #
-#  id                                    :integer          not null, primary key
-#  event_id                              :integer
-#  name                                  :string
-#  created_at                            :datetime
-#  updated_at                            :datetime
-#  age_group_type_id                     :integer
-#  has_experts                           :boolean          default(FALSE), not null
-#  scoring_class                         :string
-#  start_data_type                       :string
-#  end_data_type                         :string
-#  uses_lane_assignments                 :boolean          default(FALSE), not null
-#  scheduled_completion_at               :datetime
-#  awarded                               :boolean          default(FALSE), not null
-#  award_title_name                      :string
-#  award_subtitle_name                   :string
-#  num_members_per_competitor            :string
-#  automatic_competitor_creation         :boolean          default(FALSE), not null
-#  combined_competition_id               :integer
-#  order_finalized                       :boolean          default(FALSE), not null
-#  penalty_seconds                       :integer
-#  locked_at                             :datetime
-#  published_at                          :datetime
-#  sign_in_list_enabled                  :boolean          default(FALSE), not null
-#  time_entry_columns                    :string           default("minutes_seconds_thousands")
-#  import_results_into_other_competition :boolean          default(FALSE), not null
-#  base_age_group_type_id                :integer
-#  score_ineligible_competitors          :boolean          default(FALSE), not null
-#  results_header                        :string
-#  hide_max_laps_count                   :boolean          default(FALSE), not null
+#  id                                               :integer          not null, primary key
+#  event_id                                         :integer
+#  name                                             :string
+#  created_at                                       :datetime
+#  updated_at                                       :datetime
+#  age_group_type_id                                :integer
+#  has_experts                                      :boolean          default(FALSE), not null
+#  scoring_class                                    :string
+#  start_data_type                                  :string
+#  end_data_type                                    :string
+#  uses_lane_assignments                            :boolean          default(FALSE), not null
+#  scheduled_completion_at                          :datetime
+#  awarded                                          :boolean          default(FALSE), not null
+#  award_title_name                                 :string
+#  award_subtitle_name                              :string
+#  num_members_per_competitor                       :string
+#  automatic_competitor_creation                    :boolean          default(FALSE), not null
+#  combined_competition_id                          :integer
+#  order_finalized                                  :boolean          default(FALSE), not null
+#  penalty_seconds                                  :integer
+#  locked_at                                        :datetime
+#  published_at                                     :datetime
+#  sign_in_list_enabled                             :boolean          default(FALSE), not null
+#  time_entry_columns                               :string           default("minutes_seconds_thousands")
+#  import_results_into_other_competition            :boolean          default(FALSE), not null
+#  base_age_group_type_id                           :integer
+#  results_header                                   :string
+#  hide_max_laps_count                              :boolean          default(FALSE), not null
+#  allow_competitor_creation_during_import_approval :boolean          default(FALSE), not null
+#  rule_for_ineligible_competitors                  :integer          default(100), not null
 #
 # Indexes
 #
@@ -41,6 +42,7 @@
 
 class Competition < ApplicationRecord
   include CachedModel
+  include CompetitionAgeGroups
   include Slugify
 
   resourcify
@@ -71,6 +73,7 @@ class Competition < ApplicationRecord
     has_many :distance_attempts
     has_many :time_results
     has_many :external_results
+    has_many :trials_results
   end
 
   with_options through: :judges do
@@ -109,7 +112,8 @@ class Competition < ApplicationRecord
       "Shortest Time",
       "Overall Champion",
       "Standard Skill",
-      "Shortest Time with Tiers"
+      "Shortest Time with Tiers",
+      "Trials"
     ]
   end
 
@@ -143,6 +147,15 @@ class Competition < ApplicationRecord
             :can_eliminate_judges?, :freestyle_summary?,
             :result_description, :compete_in_order?, :scoring_description,
             :example_result, :imports_times?, :imports_points?, :results_path, :scoring_path, to: :scoring_helper
+
+  def self.rules_for_ineligible_competitors
+    [
+      [I18n.t("activerecord.attributes.competition.never_score"), 100],
+      [I18n.t("activerecord.attributes.competition.always_score"), 0],
+      [I18n.t("activerecord.attributes.competition.score_if_at_least_half_eligible"), 50]
+    ]
+  end
+  validates :rule_for_ineligible_competitors, presence: true, comparison: { greater_than_or_equal_to: 0, less_than_or_equal_to: 100 }
 
   after_commit :update_age_group_if_necessary, on: %i[create update]
 
@@ -393,8 +406,8 @@ class Competition < ApplicationRecord
     competitors_with_results.select { |comp| comp.gender == gender }.sort_by(&:sorting_overall_place)
   end
 
-  def results_list_for(ag_entry)
-    results = competitors.active.where(age_group_entry: ag_entry).select(&:has_result?)
+  def results_list_for(age_group)
+    results = competitors_in(age_group).active.select(&:has_result?)
     results.sort! { |a, b| a.sorting_place <=> b.sorting_place }
   end
 
@@ -454,8 +467,8 @@ class Competition < ApplicationRecord
     result_calculator.update_overall_results
   end
 
-  def place_age_group_entry(age_group_entry)
-    OrderedResultCalculator.new(self, scoring_helper.lower_is_better).update_age_group_entry_results(age_group_entry)
+  def place_age_group(age_group)
+    OrderedResultCalculator.new(self, scoring_helper.lower_is_better).update_age_group_results_for(age_group)
   end
 
   # The ScoringCalculator is used to determine the numeric result
@@ -483,6 +496,10 @@ class Competition < ApplicationRecord
     @distance_attempt_manager ||= ScoringClass.for(event_class, self)[:distance_attempt_manager]
   end
 
+  def team_event?
+    num_members_per_competitor != 'One'
+  end
+
   # ###########################
   # SCORE CALC-using functions
   # ###########################
@@ -503,6 +520,11 @@ class Competition < ApplicationRecord
     best_attempts_for_each_competitor = competitors.map(&:max_successful_distance_attempt).compact
 
     best_attempts_for_each_competitor.sort { |a, b| b.distance <=> a.distance }
+  end
+
+  # Backwards-compatibility hack
+  def score_ineligible_competitors?
+    rule_for_ineligible_competitors == 0
   end
 
   private

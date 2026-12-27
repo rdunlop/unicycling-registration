@@ -11,7 +11,7 @@
 #  status                   :integer          default("active")
 #  lowest_member_bib_number :integer
 #  geared                   :boolean          default(FALSE), not null
-#  riding_wheel_size        :integer
+#  riding_wheel_size        :float
 #  notes                    :string
 #  wave                     :integer
 #  riding_crank_size        :integer
@@ -42,6 +42,7 @@ class Competitor < ApplicationRecord
     has_one :tie_break_adjustment
     has_many :time_results
     has_one :external_result
+    has_one :trials_result
     has_many :results, inverse_of: :competitor
     has_many :missing_age_group_entry_warnings
   end
@@ -67,8 +68,9 @@ class Competitor < ApplicationRecord
   validate :must_have_3_members_for_custom_name
   validates :tier_number, presence: true
   validates :tier_number, numericality: { greater_than_or_equal_to: 1, less_than: 10 }
+  validates :riding_wheel_size, numericality: { greater_than_or_equal_to: 8, less_than: 100, allow_nil: true }
 
-  enum status: %i[active not_qualified dns withdrawn dnf]
+  enum :status, %i[active not_qualified dns withdrawn dnf]
   after_save :touch_members
   after_commit :update_age_group_entry, on: %i[create update]
   after_touch :update_age_group_entry
@@ -256,11 +258,15 @@ class Competitor < ApplicationRecord
     end
   end
 
+  # The age group this competitor is ranked in (AgeGroupEntry or AgeGroupCombination)
+  def age_group
+    competition.age_group_for(age_group_entry)
+  end
+
   def age_group_entry_description
     return unless members.any?
-    return if age_group_entry.nil?
 
-    age_group_entry.to_s
+    age_group&.to_s
   end
 
   def has_result?
@@ -418,15 +424,15 @@ class Competitor < ApplicationRecord
     Rails.cache.fetch("/competitor/#{id}-#{updated_at}/ineligible") do
       return true unless active?
 
-      if members.empty?
+      # If no member or always score, whatever the competitor ineligibility is
+      rule_for_ineligible_competitors = competition.rule_for_ineligible_competitors
+      if members.empty? || rule_for_ineligible_competitors == 0
         false
       else
-        eligibles = members.map(&:ineligible?)
-        if eligibles.uniq.count > 1
-          true # includes both eligible status AND ineligible status
-        else
-          eligibles.first
-        end
+        # If the percentage of ineligible members is greater than `rule_for_ineligible_competitors`,
+        # then the competitor is considered as ineligible
+        percentage = 100.0 * members.filter(&:ineligible?).count.to_f / members.count
+        percentage > (100 - rule_for_ineligible_competitors)
       end
     end
   end

@@ -25,6 +25,8 @@ class AwardLabelsController < ApplicationController
   before_action :authenticate_ability
   before_action :load_award_label, only: %i[edit update destroy]
 
+  before_action :load_label_definitions, only: %i[index create]
+  before_action :load_prawn_label_types, only: %i[index normal_labels]
   before_action :load_user, except: %i[edit update destroy]
 
   # GET /users/#/award_labels
@@ -82,8 +84,9 @@ class AwardLabelsController < ApplicationController
     max_place = @config.max_award_place
     n = 0
     competition.competitors.active.each do |competitor|
-      competitor.active_members.each do |member|
-        n += create_labels_for_competitor(competitor, member.registrant, @user, true, competition.has_experts?, min_place, max_place)
+      members = @config.award_alternates? ? competitor.members : competitor.active_members
+      members.each do |member|
+        n += create_labels_for_competitor(competitor, member.registrant, @user, true, competition.has_experts?, min_place, max_place, member)
       end
     end
     respond_to do |format|
@@ -100,11 +103,11 @@ class AwardLabelsController < ApplicationController
 
     # Age Groups
     if competition.has_age_group_entry_results?
-      competition.age_group_entries.each do |age_group_entry|
+      competition.age_groups.each do |age_group|
         (min_place..max_place).each do |place|
           award_label = AwardLabel.new
           award_label.user = current_user
-          award_label.populate_generic_age_group_from_competition(competition, age_group_entry, place)
+          award_label.populate_generic_age_group_from_competition(competition, age_group, place)
           award_label.save!
           n += 1
         end
@@ -212,10 +215,6 @@ class AwardLabelsController < ApplicationController
       set_font(pdf)
       pdf.text name, align: :center, inline_format: true, valign: :center, fallback_fonts: ["IPA"]
     end
-    if params[:show_gridlines].present?
-      labels.document.go_to_page(1)
-      labels.document.grid.show_all
-    end
     result = labels.document.render
 
     send_data result, filename: "labels-#{Time.current}.pdf", type: "application/pdf"
@@ -261,18 +260,18 @@ class AwardLabelsController < ApplicationController
     value.presence || default
   end
 
-  def create_labels_for_competitor(competitor, registrant, user, age_groups, experts, min_place, max_place)
+  def create_labels_for_competitor(competitor, registrant, user, age_groups, experts, min_place, max_place, member = nil) # rubocop:disable Metrics/ParameterLists
     n = 0
     competition = competitor.competition
     if age_groups
-      if create_label(competitor, registrant, false, min_place, max_place, user)
+      if create_label(competitor, registrant, false, min_place, max_place, user, member)
         n += 1
       end
     end
 
     if experts
       if competition.has_experts?
-        if create_label(competitor, registrant, true, min_place, max_place, user)
+        if create_label(competitor, registrant, true, min_place, max_place, user, member)
           n += 1
         end
       end
@@ -281,7 +280,7 @@ class AwardLabelsController < ApplicationController
     n
   end
 
-  def create_label(competitor, registrant, experts, min_place, max_place, my_user)
+  def create_label(competitor, registrant, experts, min_place, max_place, my_user, member = nil)
     if experts || !competitor.competition.has_age_group_entry_results?
       place = competitor.overall_place
     else
@@ -294,7 +293,7 @@ class AwardLabelsController < ApplicationController
 
     aw_label = AwardLabel.new
     aw_label.user = my_user
-    aw_label.populate_from_competitor(competitor, registrant, experts)
+    aw_label.populate_from_competitor(competitor, registrant, experts, member)
 
     aw_label.save
   end
@@ -327,7 +326,7 @@ class AwardLabelsController < ApplicationController
     previous_bib_number = 0
     names = []
     labels.each do |label|
-      if separate_registrants && (previous_bib_number != 0 && label.bib_number != previous_bib_number)
+      if separate_registrants && previous_bib_number != 0 && label.bib_number != previous_bib_number
         # add 3 blanks
         names << ""
         names << ""
@@ -338,5 +337,36 @@ class AwardLabelsController < ApplicationController
       names << lines_from_award_label(label)
     end
     names
+  end
+
+  def load_label_definitions
+    @built_in_labels = SystemLabelType.all.map do |system_label_type|
+      {
+        name: system_label_type.name,
+        description: system_label_type.description,
+        columns: system_label_type.columns,
+        rows: system_label_type.rows
+      }
+    end
+
+    @custom_label_types = CustomLabelType.all.map do |custom_label_type|
+      {
+        name: custom_label_type.name,
+        description: custom_label_type.description,
+        columns: custom_label_type.columns,
+        rows: custom_label_type.rows
+      }
+    end
+
+    # Nothing is shown until a convention explicitly chooses label types via
+    # LabelTypeSettingsController - keeps this page uncluttered by default.
+    enabled = @config.enabled_label_types
+    @built_in_labels.select! { |bil| enabled.include?(bil[:name]) }
+    @custom_label_types.select! { |clt| enabled.include?(clt[:name]) }
+  end
+
+  # Load system + custom label types into prawn, for use when rendering PDFs
+  def load_prawn_label_types
+    LabelTypeRegistry.load_into_prawn!
   end
 end

@@ -28,10 +28,12 @@ class AwardLabel < ApplicationRecord
   belongs_to :user
   belongs_to :registrant
 
-  def populate_from_competitor(competitor, registrant, expert = false)
+  def populate_from_competitor(competitor, registrant, expert = false, member = nil)
     result = find_result(competitor, expert)
 
-    self.line_1 = result.competitor_name(registrant)
+    competitor_name = result.competitor_name(registrant)
+    competitor_name += " (alternate)" if member&.alternate?
+    self.line_1 = competitor_name
     self.line_2 = result.competition_name
     self.line_3 = result.team_name
     self.line_4 = result.category_name
@@ -48,7 +50,7 @@ class AwardLabel < ApplicationRecord
     self.line_1 = competition.award_title_name
     # category_name
     self.line_2 =
-      if competition.num_members_per_competitor == "Two" || competition.num_members_per_competitor == "Three or more"
+      if ["Two", "Three or more"].include?(competition.num_members_per_competitor)
         "Expert"
       else
         "Expert #{gender}"
@@ -58,11 +60,11 @@ class AwardLabel < ApplicationRecord
     self.registrant = Registrant.first
   end
 
-  def populate_generic_age_group_from_competition(competition, age_group_entry, place)
+  def populate_generic_age_group_from_competition(competition, age_group, place)
     # competition_name
     self.line_1 = competition.award_title_name
     # category_name
-    self.line_2 = age_group_entry.try(:to_s) || competition.award_subtitle_name
+    self.line_2 = age_group.try(:to_s) || competition.award_subtitle_name
 
     self.place = place
     self.registrant = Registrant.first

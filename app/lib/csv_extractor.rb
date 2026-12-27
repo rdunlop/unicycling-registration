@@ -14,8 +14,9 @@ class CsvExtractor
       upload_file = file
     end
 
+    col_sep = Importers::CsvSeparatorDetector.new(File.binread(upload_file)).separator
     results = []
-    CSV.foreach(upload_file, headers: true) do |row|
+    CSV.foreach(upload_file, headers: true, col_sep: col_sep) do |row|
       results << row.to_hash
     end
     results

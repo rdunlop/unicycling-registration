@@ -57,6 +57,19 @@
 #  medical_certificate_info_page_id              :integer
 #  volunteer_option_page_id                      :integer
 #  add_expenses_end_date                         :datetime
+#  stripe_webhook_secret                         :string
+#  imported_registrants                          :boolean          default(FALSE), not null
+#  registration_period_last_checked_at           :datetime
+#  enabled_label_types                           :string
+#  award_alternates                              :boolean          default(TRUE), not null
+#  short_name                                    :string
+#  long_name                                     :string
+#  location                                      :string
+#  dates_description                             :string
+#  competitor_benefits                           :text
+#  noncompetitor_benefits                        :text
+#  spectator_benefits                            :text
+#  offline_payment_description                   :text
 #
 
 # Read about factories at https://github.com/thoughtbot/factory_bot
@@ -94,12 +107,12 @@ FactoryBot.define do
     end
 
     trait :with_waiver_pdf do
-      waiver_file_name { Rack::Test::UploadedFile.new(Rails.root.join('spec', 'fixtures', "sample.pdf"), "application/pdf") }
+      waiver_file_name { Rack::Test::UploadedFile.new(file_fixture("sample.pdf"), "application/pdf") }
       waiver { "print" }
     end
 
     trait :with_custom_rules_pdf do
-      rules_file_name { Rack::Test::UploadedFile.new(Rails.root.join('spec', 'fixtures', "sample.pdf"), "application/pdf") }
+      rules_file_name { Rack::Test::UploadedFile.new(file_fixture("sample.pdf"), "application/pdf") }
       accept_rules { true }
     end
   end

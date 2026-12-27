@@ -9,7 +9,7 @@ end
 
 require 'rubygems'
 # This file is copied to spec/ when you run 'rails generate rspec:install'
-ENV["RAILS_ENV"] ||= 'test'
+ENV["RAILS_ENV"] = 'test'
 require File.expand_path('../config/environment', __dir__)
 require 'rspec/rails'
 require 'capybara/rspec'
@@ -70,6 +70,10 @@ RSpec.configure do |config|
     # Create the default tenant for our tests
     tenant = Tenant.create!(description: 'Test Tenant', subdomain: 'testing', admin_upgrade_code: "TEST_UPGRADE_CODE")
     Apartment::Tenant.create(tenant.subdomain)
+    # system_label_types is apartment-excluded/shared reference data; CI provisions
+    # its test DB via db:schema:load, which never runs data migrations, so it must
+    # be (re-)seeded here rather than relying on the SeedSystemLabelTypes migration.
+    SystemLabelType.seed_defaults!
   end
 
   config.before do
@@ -90,6 +94,7 @@ RSpec.configure do |config|
 
   config.before do
     RequestStore.clear!
+    AgeGroupCombinationCache.reset
   end
 
   config.before(:each, type: :view) do
@@ -106,7 +111,7 @@ RSpec.configure do |config|
   end
 
   # Remove this line if you're not using ActiveRecord or ActiveRecord fixtures
-  config.fixture_path = "#{::Rails.root}/spec/fixtures"
+  config.fixture_paths = "#{::Rails.root}/spec/fixtures"
 
   config.after type: :feature do
     Warden.test_reset!

@@ -12,6 +12,8 @@
 #  optional                    :boolean          default(FALSE), not null
 #  optional_if_event_choice_id :integer
 #  required_if_event_choice_id :integer
+#  label                       :string
+#  tooltip                     :string
 #
 # Indexes
 #
@@ -38,7 +40,7 @@ describe EventChoice do
   it "can have an empty tooltip" do
     @ec.tooltip = ""
     expect(@ec.valid?).to eq(true)
-    expect(@ec.tooltip.blank? ? true : false).to eq(true)
+    expect(@ec.tooltip.blank?).to eq(true)
   end
 
   it "must have a value for optional" do

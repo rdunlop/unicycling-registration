@@ -4,7 +4,7 @@ Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
 
   # Code is not reloaded between requests.
-  config.cache_classes = true
+  config.enable_reloading = false
 
   # Eager load code on boot. This eager loads most of Rails and
   # your application in memory, allowing both threaded web servers
@@ -24,6 +24,9 @@ Rails.application.configure do
   # Apache or NGINX already handles this.
   config.public_file_server.enabled = ENV['RAILS_SERVE_STATIC_FILES'].present?
 
+  # Stop request logs (Rails and lograge) for the load balancer health check.
+  config.silence_healthcheck_path = '/healthcheck'
+
   # Compress CSS using a preprocessor.
   # config.assets.js_compressor = :uglifier
   config.assets.css_compressor = :sass
@@ -42,7 +45,7 @@ Rails.application.configure do
   # config.action_dispatch.x_sendfile_header = 'X-Accel-Redirect' # for NGINX
 
   # Store uploaded files on the local file system (see config/storage.yml for options).
-  # config.active_storage.service = :local
+  config.active_storage.service = :amazon
 
   # Mount Action Cable outside main process or domain.
   # config.action_cable.mount_path = nil
@@ -68,7 +71,7 @@ Rails.application.configure do
   # Use a different cache store in production.
   # config.cache_store = :mem_cache_store
 
-  if Rails.configuration.redis_host
+  if ENV["REDIS_CACHE_URL"] || Rails.configuration.redis_host
     config.cache_store = :redis_cache_store, Redis.cache_configuration
   end
 
@@ -87,7 +90,7 @@ Rails.application.configure do
   config.i18n.fallbacks = [I18n.default_locale]
 
   # Send deprecation notices to registered listeners.
-  config.active_support.deprecation = :notify
+  config.active_support.report_deprecations = false
 
   # Use default logging formatter so that PID and timestamp are not suppressed.
   config.log_formatter = ::Logger::Formatter.new

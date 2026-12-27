@@ -1,0 +1,10 @@
+---
+"fr":
+  "activerecord":
+    "errors":
+      "models":
+        "published_age_group_entry":
+          "attributes":
+            "base":
+              "exactly_one_age_group": >-
+                Doit être publié pour exactement une catégorie d'âge

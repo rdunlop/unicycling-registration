@@ -1,0 +1,41 @@
+---
+"zh-TW":
+  "compete":
+    "age_groups":
+      "show":
+        "action": >-
+          操作
+        "age_group_type_locked": >-
+          在有合併的年齡組別期間，%{age_group_type} 的年齡組別無法修改，因為其他比賽項目可能依賴它們。
+        "are_you_sure": >-
+          您確定嗎？
+        "base_age_groups": >-
+          基礎年齡組別：%{age_group_type}
+        "cancel": >-
+          取消
+        "combine_with": >-
+          與 %{smallest_neighbour} 合併
+        "eligible_registrants": >-
+          符合資格的報名人數
+        "entry": >-
+          參賽項目 / 項目
+        "female": >-
+          女性
+        "headline": >-
+          總共有 %{competitors_count} 名參賽者。此頁面顯示這些參賽者如何分佈在各年齡組別中。您可以根據規則手冊在此合併組別。
+        "ineligible_registrants": >-
+          不符合資格的報名人數
+        "male": >-
+          男性
+        "name_hint": >-
+          留白則使用合併組別的名稱
+        "ranking_age_groups": >-
+          用於排名的年齡組別
+        "rename": >-
+          重新命名
+        "separate": >-
+          分開
+        "show_registrant_sign_up_breakdown": >-
+          顯示報名人數詳細分析
+        "title": >-
+          %{competition} 年齡組別管理

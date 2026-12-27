@@ -6,13 +6,15 @@ class ApplicationController < ActionController::Base
   protect_from_forgery
   before_action :set_paper_trail_whodunnit
   before_action :load_config_object_and_i18n
+
+  around_action :instrument_cache, if: -> { Rails.configuration.cache_instrumentation_enabled }
   before_action :set_locale
   before_action :load_tenant
 
-  before_action :set_home_breadcrumb, unless: :rails_admin_controller?
+  before_action :set_home_breadcrumb, unless: :admin_controller?
 
   # after_action :verify_authorized, :except => :index
-  after_action :verify_authorized, unless: %i[devise_controller? rails_admin_controller?]
+  after_action :verify_authorized, unless: %i[devise_controller? admin_controller?]
 
   before_action :skip_authorization, if: :devise_controller?
   before_action :configure_permitted_parameters, if: :devise_controller?
@@ -33,10 +35,8 @@ class ApplicationController < ActionController::Base
     devise_parameter_sanitizer.permit(:account_update, keys: [:name])
   end
 
-  # a true rails_admin_controller? method was removed from rails_admin:
-  # https://github.com/sferik/rails_admin/issues/2268
-  def rails_admin_controller?
-    (self.class.to_s =~ /RailsAdmin::/) == 0
+  def admin_controller?
+    self.class.to_s.start_with?("Avo::")
   end
 
   # Override the default pundit_user so that we can pass additional state to the policies
@@ -111,9 +111,16 @@ class ApplicationController < ActionController::Base
     pdf.font "OpenSans"
   end
 
+  def instrument_cache(&block)
+    _result, cache_stats = CacheInstrumentation.measure("#{controller_name}##{action_name}", &block)
+    if cache_stats[:total_ops] > 50
+      Rails.logger.warn("[CacheInstrumentation] HIGH CACHE USE #{controller_name}##{action_name}: #{cache_stats.to_json}")
+    end
+  end
+
   def user_not_authorized
     flash[:alert] = "You are not authorized to perform this action."
-    if rails_admin_controller?
+    if admin_controller?
       redirect_back(fallback_location: "/")
     else
       redirect_back(fallback_location: root_path)
@@ -121,7 +128,7 @@ class ApplicationController < ActionController::Base
   end
 
   def locale_parameter
-    params[:locale] if I18n.available_locales.include?(params[:locale].try(:to_sym))
+    params[:locale] if current_config_available_locales.include?(params[:locale].try(:to_sym))
   end
 
   def locale_from_user
@@ -129,11 +136,10 @@ class ApplicationController < ActionController::Base
   end
 
   def locale_from_headers
-    http_accept_language.compatible_language_from(I18n.available_locales)
+    http_accept_language.compatible_language_from(current_config_available_locales)
   end
 
   def set_locale
-    set_i18n_available_locales
     I18n.locale = locale_parameter || locale_from_user || locale_from_headers || I18n.default_locale
   end
 

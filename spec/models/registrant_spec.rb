@@ -2,29 +2,35 @@
 #
 # Table name: registrants
 #
-#  id                       :integer          not null, primary key
-#  first_name               :string
-#  middle_initial           :string
-#  last_name                :string
-#  birthday                 :date
-#  gender                   :string
-#  created_at               :datetime
-#  updated_at               :datetime
-#  user_id                  :integer
-#  deleted                  :boolean          default(FALSE), not null
-#  bib_number               :integer          not null
-#  wheel_size_id            :integer
-#  age                      :integer
-#  ineligible               :boolean          default(FALSE), not null
-#  volunteer                :boolean          default(FALSE), not null
-#  online_waiver_signature  :string
-#  access_code              :string
-#  sorted_last_name         :string
-#  status                   :string           default("active"), not null
-#  registrant_type          :string           default("competitor")
-#  rules_accepted           :boolean          default(FALSE), not null
-#  online_waiver_acceptance :boolean          default(FALSE), not null
-#  medical_certificate      :string
+#  id                                     :integer          not null, primary key
+#  first_name                             :string
+#  middle_initial                         :string
+#  last_name                              :string
+#  birthday                               :date
+#  gender                                 :string
+#  created_at                             :datetime
+#  updated_at                             :datetime
+#  user_id                                :integer
+#  deleted                                :boolean          default(FALSE), not null
+#  bib_number                             :integer          not null
+#  wheel_size_id                          :integer
+#  age                                    :integer
+#  ineligible                             :boolean          default(FALSE), not null
+#  volunteer                              :boolean          default(FALSE), not null
+#  online_waiver_signature                :string
+#  access_code                            :string
+#  sorted_last_name                       :string
+#  status                                 :string           default("active"), not null
+#  registrant_type                        :string           default("competitor")
+#  rules_accepted                         :boolean          default(FALSE), not null
+#  online_waiver_acceptance               :boolean          default(FALSE), not null
+#  medical_certificate                    :string
+#  medical_certificate_uploaded_at        :datetime
+#  medical_questionnaire_filled_out_at    :datetime
+#  medical_questionnaire_attest_all_no_at :datetime
+#  medical_certificate_manually_confirmed :boolean          default(FALSE), not null
+#  pronouns                               :string
+#  other_pronoun                          :string
 #
 # Indexes
 #
@@ -589,6 +595,45 @@ describe Registrant do
 
       it "no longer has the item as owing" do
         expect(@reg2.owing_registrant_expense_items.count).to eq(0)
+      end
+    end
+  end
+
+  describe "results method" do
+    let(:competition) { FactoryBot.create(:competition, :published, awarded: true) }
+    let(:registrant) { FactoryBot.create(:registrant) }
+
+    context "when registrant is an active member of a group competitor" do
+      let!(:competitor) do
+        comp = FactoryBot.create(:event_competitor, competition: competition)
+        FactoryBot.create(:member, competitor: comp, registrant: registrant, alternate: false)
+        FactoryBot.create(:result, :overall, competitor: comp)
+        comp.reload
+      end
+
+      it "includes results for the active member" do
+        results = registrant.results.awarded
+        expect(results.count).to be > 0
+        expect(results.first.competitor.members).to include(registrant.reload.members.first)
+      end
+    end
+
+    context "when registrant is an alternate member of a group competitor" do
+      let!(:competitor) do
+        comp = FactoryBot.create(:event_competitor, competition: competition)
+        FactoryBot.create(:member, competitor: comp, registrant: registrant, alternate: true)
+        FactoryBot.create(:result, :overall, competitor: comp)
+        comp.reload
+      end
+
+      it "includes results for the alternate member" do
+        results = registrant.results.awarded
+        expect(results.count).to be > 0
+      end
+
+      it "includes the result even though member is alternate" do
+        results = registrant.reload.results.awarded
+        expect(results.first.competitor.members.find_by(registrant: registrant).alternate).to eq(true)
       end
     end
   end

@@ -1,12 +1,13 @@
 require 'csv'
 
 class Importers::CsvExtractor
-  attr_reader :file, :separator
+  attr_reader :file
 
   class ParseError < StandardError
   end
 
-  def initialize(file, separator: ',')
+  # When no separator is given, it is auto-detected (comma or semicolon)
+  def initialize(file, separator: nil)
     @file = file
     @separator = separator
   end
@@ -40,13 +41,30 @@ class Importers::CsvExtractor
   private
 
   def attempt_parse(upload_file, encoding)
+    col_sep = separator(upload_file)
     if upload_file.is_a?(Aws::S3::Object)
-      CSV.parse(upload_file.get.body.string, encoding: encoding, col_sep: separator)
+      CSV.parse(s3_content(upload_file), encoding: encoding, col_sep: col_sep)
     else
-      CSV.read(upload_file, encoding: encoding, col_sep: separator)
+      CSV.read(upload_file, encoding: encoding, col_sep: col_sep)
     end
   rescue ArgumentError
     raise ParseError
+  end
+
+  def separator(upload_file)
+    @separator ||= Importers::CsvSeparatorDetector.new(raw_content(upload_file)).separator
+  end
+
+  def raw_content(upload_file)
+    if upload_file.is_a?(Aws::S3::Object)
+      s3_content(upload_file)
+    else
+      File.binread(upload_file)
+    end
+  end
+
+  def s3_content(upload_file)
+    @s3_content ||= upload_file.get.body.string
   end
 
   # If there's an extra newline, ignore it

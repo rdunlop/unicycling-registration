@@ -21,6 +21,8 @@
 #
 
 class AgeGroupEntry < ApplicationRecord
+  include AgeGroupMatching
+
   validates :age_group_type, :short_description, :start_age, :end_age, presence: true
   validates :start_age, :end_age, numericality: { greater_than_or_equal_to: 0 }
   validates :short_description, uniqueness: { scope: :age_group_type_id }
@@ -28,59 +30,33 @@ class AgeGroupEntry < ApplicationRecord
 
   belongs_to :age_group_type, touch: true, inverse_of: :age_group_entries
   belongs_to :wheel_size, optional: true
+  has_many :age_group_combination_entries
+
+  # The age group type is shared by competitions, whose combinations rely on its entries
+  before_save :ensure_age_group_type_not_combined, if: :locked_changes?
+  before_destroy :ensure_age_group_type_not_combined
 
   acts_as_list scope: :age_group_type
 
   default_scope { order(:position) }
 
-  def number_matching_registrant(registrant_data)
-    matching_entries = registrant_data.select do |element|
-      element[:gender] == gender &&
-        age_between(element[:age], start_age, end_age)
-    end
-
-    matching_entries.sum { |element| element[:count] }
+  # An uncombined entry is its own age group
+  def age_group_entry_ids
+    [id]
   end
 
-  def number_ineligible_matching_registrant(registrant_data)
-    matching_entries = registrant_data.select do |element|
-      element[:gender] == gender &&
-        age_between(element[:age], start_age, end_age) &&
-        element[:ineligible]
-    end
-
-    matching_entries.sum { |element| element[:count] }
+  def age_group_entries
+    [self]
   end
 
-  def number_eligible_matching_registrant(registrant_data)
-    matching_entries = registrant_data.select do |element|
-      element[:gender] == gender &&
-        age_between(element[:age], start_age, end_age) &&
-        !element[:ineligible]
-    end
-
-    matching_entries.sum { |element| element[:count] }
+  def to_age_group_param
+    "entry-#{id}"
   end
 
-  def smallest_neighbour(registrant_data)
-    entries = age_group_type.age_group_entries_by_age_gender.where(wheel_size_id: wheel_size_id, gender: gender)
-    current_index = entries.find_index self
-
-    earlier_neighbour = entries[current_index - 1]
-    next_neighbour = entries[current_index + 1]
-    if current_index.zero?
-      # first entry has no earlier neighbour
-      return next_neighbour
-    elsif current_index == entries.count - 1
-      # last entry has hon next neighbour
-      return earlier_neighbour
-    end
-
-    if earlier_neighbour.number_eligible_matching_registrant(registrant_data) < next_neighbour.number_eligible_matching_registrant(registrant_data)
-      earlier_neighbour
-    else
-      next_neighbour
-    end
+  # Changes which are forbidden while the age group type is combined
+  # (including reordering)
+  def locked_changes?
+    new_record? || (changed - %w[updated_at]).any?
   end
 
   # possibly replace this with override serializable hash (https://github.com/rails/rails/pull/2200)
@@ -101,7 +77,10 @@ class AgeGroupEntry < ApplicationRecord
 
   private
 
-  def age_between(age, start_age, end_age)
-    start_age <= age && age <= end_age
+  def ensure_age_group_type_not_combined
+    return unless age_group_type&.combined?
+
+    errors.add(:base, age_group_type.combined_error)
+    throw :abort
   end
 end

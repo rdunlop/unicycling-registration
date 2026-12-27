@@ -22,7 +22,7 @@ describe Compete::WaveAssignmentsController do
   end
 
   describe "PUT update" do
-    let(:wave_data_file_name) { "#{fixture_path}/sample_wave_assignments.txt" }
+    let(:wave_data_file_name) { file_fixture("sample_wave_assignments.txt") }
     let(:wave_data_file) { Rack::Test::UploadedFile.new(wave_data_file_name, "text/plain") }
     let!(:competitor1) { FactoryBot.create(:event_competitor, competition: competition, bib_number: 101) }
     let!(:competitor2) { FactoryBot.create(:event_competitor, competition: competition, bib_number: 102) }
@@ -36,6 +36,15 @@ describe Compete::WaveAssignmentsController do
       expect(competitor2.reload.wave).to eq(1)
       expect(competitor3.reload.wave).to eq(2)
       expect(competitor4.reload.wave).to eq(2)
+    end
+
+    context "when no file is submitted" do
+      it "redirects back with an alert instead of raising" do
+        put :update, params: { competition_id: competition.id }
+
+        expect(response).to redirect_to(competition_waves_path(competition))
+        expect(flash[:alert]).to eq("Please choose a wave assignment file to upload")
+      end
     end
   end
 end

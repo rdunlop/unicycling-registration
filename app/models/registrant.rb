@@ -2,29 +2,35 @@
 #
 # Table name: registrants
 #
-#  id                       :integer          not null, primary key
-#  first_name               :string
-#  middle_initial           :string
-#  last_name                :string
-#  birthday                 :date
-#  gender                   :string
-#  created_at               :datetime
-#  updated_at               :datetime
-#  user_id                  :integer
-#  deleted                  :boolean          default(FALSE), not null
-#  bib_number               :integer          not null
-#  wheel_size_id            :integer
-#  age                      :integer
-#  ineligible               :boolean          default(FALSE), not null
-#  volunteer                :boolean          default(FALSE), not null
-#  online_waiver_signature  :string
-#  access_code              :string
-#  sorted_last_name         :string
-#  status                   :string           default("active"), not null
-#  registrant_type          :string           default("competitor")
-#  rules_accepted           :boolean          default(FALSE), not null
-#  online_waiver_acceptance :boolean          default(FALSE), not null
-#  medical_certificate      :string
+#  id                                     :integer          not null, primary key
+#  first_name                             :string
+#  middle_initial                         :string
+#  last_name                              :string
+#  birthday                               :date
+#  gender                                 :string
+#  created_at                             :datetime
+#  updated_at                             :datetime
+#  user_id                                :integer
+#  deleted                                :boolean          default(FALSE), not null
+#  bib_number                             :integer          not null
+#  wheel_size_id                          :integer
+#  age                                    :integer
+#  ineligible                             :boolean          default(FALSE), not null
+#  volunteer                              :boolean          default(FALSE), not null
+#  online_waiver_signature                :string
+#  access_code                            :string
+#  sorted_last_name                       :string
+#  status                                 :string           default("active"), not null
+#  registrant_type                        :string           default("competitor")
+#  rules_accepted                         :boolean          default(FALSE), not null
+#  online_waiver_acceptance               :boolean          default(FALSE), not null
+#  medical_certificate                    :string
+#  medical_certificate_uploaded_at        :datetime
+#  medical_questionnaire_filled_out_at    :datetime
+#  medical_questionnaire_attest_all_no_at :datetime
+#  medical_certificate_manually_confirmed :boolean          default(FALSE), not null
+#  pronouns                               :string
+#  other_pronoun                          :string
 #
 # Indexes
 #
@@ -37,6 +43,7 @@
 class Registrant < ApplicationRecord
   include Eligibility
   include Representable
+  include SoftDeletion
   include CachedModel
   include CalculatedAge
   extend OrderAsSpecified
@@ -108,7 +115,6 @@ class Registrant < ApplicationRecord
   validates :bib_number, uniqueness: true
   validates :registrant_type, inclusion: { in: RegistrantType::TYPES }, presence: true
   validates :ineligible, :deleted, inclusion: { in: [true, false] } # because it's a boolean
-  validate :no_payments_when_deleted
   before_validation :set_access_code
   validates :access_code, presence: true
 
@@ -675,12 +681,6 @@ class Registrant < ApplicationRecord
 
   def set_sorted_last_name
     self.sorted_last_name = ActiveSupport::Inflector.transliterate(last_name).downcase if last_name
-  end
-
-  def no_payments_when_deleted
-    if paid_details.count.positive? && deleted?
-      errors.add(:base, "Cannot delete a registration which has completed payments (refund them before deleting the registrant)")
-    end
   end
 
   # indicate whether this registrant needs to set a default_wheel_size

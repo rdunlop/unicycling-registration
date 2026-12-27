@@ -57,6 +57,19 @@
 #  medical_certificate_info_page_id              :integer
 #  volunteer_option_page_id                      :integer
 #  add_expenses_end_date                         :datetime
+#  stripe_webhook_secret                         :string
+#  imported_registrants                          :boolean          default(FALSE), not null
+#  registration_period_last_checked_at           :datetime
+#  enabled_label_types                           :string
+#  award_alternates                              :boolean          default(TRUE), not null
+#  short_name                                    :string
+#  long_name                                     :string
+#  location                                      :string
+#  dates_description                             :string
+#  competitor_benefits                           :text
+#  noncompetitor_benefits                        :text
+#  spectator_benefits                            :text
+#  offline_payment_description                   :text
 #
 
 class EventConfiguration < ApplicationRecord
@@ -67,7 +80,14 @@ class EventConfiguration < ApplicationRecord
   translates :short_name, :long_name, :location, :dates_description, fallbacks_for_empty_translations: true
   translates :competitor_benefits, :noncompetitor_benefits, :spectator_benefits, fallbacks_for_empty_translations: true
   translates :offline_payment_description, fallbacks_for_empty_translations: true
+
+  class Translation
+    has_rich_text :offline_payment_description
+  end
+
   accepts_nested_attributes_for :translations
+
+  delegate :offline_payment_description=, to: :translation
 
   mount_uploader :logo_file, LogoUploader
 
@@ -187,7 +207,7 @@ class EventConfiguration < ApplicationRecord
   end
 
   def online_payment?
-    payment_mode == "test" || payment_mode == "enabled"
+    ["test", "enabled"].include?(payment_mode)
   end
 
   def can_only_drop_or_modify_events?
@@ -397,6 +417,21 @@ class EventConfiguration < ApplicationRecord
 
   def self.all_available_languages
     %i[en fr de es it da]
+  end
+
+  # Convert from stored string "Avery8293,MyCustomLabel" to ["Avery8293", "MyCustomLabel"]
+  # Blank means none are shown on the Award Labels page, until the convention
+  # explicitly chooses which label types it wants to use.
+  def enabled_label_types
+    self[:enabled_label_types].to_s.split(",")
+  end
+
+  def enabled_label_types=(values)
+    self[:enabled_label_types] = values.reject(&:blank?).join(",")
+  end
+
+  def self.all_available_label_type_names
+    (SystemLabelType.pluck(:name) + CustomLabelType.pluck(:name)).sort
   end
 
   # Public: What is the maximum age that we should allow users to configure

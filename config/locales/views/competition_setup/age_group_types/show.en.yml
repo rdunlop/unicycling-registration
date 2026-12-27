@@ -1,0 +1,6 @@
+---
+en:
+  competition_setup:
+    age_group_types:
+      show:
+        order_locked: The order cannot be changed while some age groups are combined.

@@ -1,10 +1,14 @@
 Rails.application.routes.draw do
+  # ELB health check. Returns 200 when the app boots (Rails' built-in controller).
+  # Request logging for this path is silenced by config.silence_healthcheck_path
+  # (config/environments/production.rb).
+  get '/healthcheck', to: 'rails/health#show', as: :healthcheck
+
   mount Tolk::Engine => '/tolk', :as => 'tolk'
   require 'sidekiq/web'
   authenticate :user, ->(u) { u.has_role?(:super_admin) } do
     mount Sidekiq::Web => '/sidekiq'
   end
-  mount ApartmentAcmeClient::Engine => '/aac'
 
   get '404', to: 'errors#not_found'
   get '415', to: 'errors#not_found'
@@ -178,6 +182,7 @@ Rails.application.routes.draw do
         post :admin_complete
         post :pay_offline
         post :apply_coupon
+        get :invoice, defaults: { format: "pdf" }
         post :stripe, controller: "stripe_payments"
         post :advanced_stripe
       end
@@ -239,6 +244,7 @@ Rails.application.routes.draw do
           delete :remove
         end
       end
+      resources :system_label_types
       # /convention_setup/migrate
       # /convention_setup/migrate/from/:tenant
       # /convention_setup/migrate/from/:tenant/events
@@ -278,6 +284,7 @@ Rails.application.routes.draw do
           get :points
           get :flatland
           get :street
+          get :trials
           get :overall_champion
           get :custom
           get :download_file
@@ -591,6 +598,14 @@ Rails.application.routes.draw do
         end
       end
     end
+    resources :custom_label_types
+    resource :label_type_settings, only: %i[edit update]
+    resources :label_test_prints, only: [:index] do
+      collection do
+        get :print
+        get :ruler
+      end
+    end
     resources :additional_registrant_accesses, only: [] do
       member do
         put :accept_readonly
@@ -617,6 +632,8 @@ Rails.application.routes.draw do
       resources :competitions, only: %i[edit update destroy]
     end
     resources :competitions, only: [:show] do
+      get 'export/download_competitors', to: 'export#download_competitors', as: :export_download_competitors
+
       member do
         get :set_sort
         put :toggle_final_sort
@@ -659,8 +676,9 @@ Rails.application.routes.draw do
         resources :wave_times, except: %i[new show]
         resource :age_groups, only: [:show] do
           member do
-            post :duplicate_type
             put :combine
+            put :separate
+            put :rename
           end
         end
       end
@@ -671,8 +689,8 @@ Rails.application.routes.draw do
           # Track (LaneAssignments)
           delete :destroy_all
 
-          get "age_group_entries/:age_group_entry_id/set_sort", to: "heats#set_sort", as: "set_sort"
-          post "age_group_entries/:age_group_entry_id/set_sort", to: "heats#sort", as: "sort"
+          get "age_groups/:age_group_id/set_sort", to: "heats#set_sort", as: "set_sort"
+          post "age_groups/:age_group_id/set_sort", to: "heats#sort", as: "sort"
         end
       end
 
@@ -738,6 +756,7 @@ Rails.application.routes.draw do
         end
       end
       resources :external_results, shallow: true, except: %i[new show]
+      resources :trials_results, shallow: true, except: %i[new show]
       resources :preliminary_external_results, shallow: true, except: %i[new show] do
         collection do
           get :review
@@ -818,7 +837,7 @@ Rails.application.routes.draw do
   resources :styles, only: :index
   get "/new", to: redirect("/tenants")
 
-  mount RailsAdmin::Engine => '/rails_admin', :as => 'rails_admin'
+  mount Avo::Engine, at: "/admin"
 
   get '/:locale' => 'welcome#index' # to match /en  to send to /en/welcome
   root to: 'welcome#index'
@@ -829,6 +848,6 @@ Rails.application.routes.draw do
   # Note: This route will make all actions in every controller accessible via GET requests.
   # match ':controller(/:action(/:id))(.:format)'
 
-  fallback_options = Rails.env.development? ? { unmatched_route: /(?!.*rails\/mailers).*/ } : {}
-  get '*unmatched_route', fallback_options.merge(to: 'application#raise_not_found!')
+  Rails.env.development? ? { unmatched_route: /(?!.*rails\/mailers).*/ } : {}
+  # get '*unmatched_route', fallback_options.merge(to: 'application#raise_not_found!')
 end

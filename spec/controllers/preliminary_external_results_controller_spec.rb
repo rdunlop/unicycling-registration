@@ -130,7 +130,7 @@ describe PreliminaryExternalResultsController do
   end
 
   describe "import_csv" do
-    let(:test_file_name) { "#{fixture_path}/external_results.csv" }
+    let(:test_file_name) { file_fixture("external_results.csv") }
     let(:test_file) { Rack::Test::UploadedFile.new(test_file_name, "text/plain") }
 
     before do
@@ -153,6 +153,39 @@ describe PreliminaryExternalResultsController do
         post :import_csv, params: { competition_id: @competition.id, file: test_file }
       end.to change(ExternalResult, :count).by 4
       expect(ExternalResult.preliminary.count).to eq(4)
+    end
+
+    context "when no file is submitted" do
+      it "redirects back with an alert instead of raising" do
+        expect do
+          post :import_csv, params: { competition_id: @competition.id }
+        end.not_to change(ExternalResult, :count)
+
+        expect(response).to redirect_to(display_csv_competition_preliminary_external_results_path(@competition))
+        expect(flash[:alert]).to eq("Please choose a CSV file to import")
+      end
+    end
+
+    context "with a status column" do
+      let(:test_file_name) { file_fixture("external_results_with_status.csv") }
+
+      it "imports the statuses" do
+        expect do
+          post :import_csv, params: { competition_id: @competition.id, file: test_file }
+        end.to change(ExternalResult, :count).by 4
+        expect(ExternalResult.preliminary.order(:points).map(&:status)).to eq(%w[DQ DQ active active])
+      end
+    end
+
+    context "with an invalid status" do
+      let(:test_file_name) { file_fixture("external_results_with_invalid_status.csv") }
+
+      it "does not import anything" do
+        expect do
+          post :import_csv, params: { competition_id: @competition.id, file: test_file }
+        end.not_to change(ExternalResult, :count)
+        expect(flash[:alert]).to include('Invalid status "DNS" on line 2')
+      end
     end
   end
 end

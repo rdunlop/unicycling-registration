@@ -9,6 +9,8 @@
 #  position       :integer
 #  parent_page_id :integer
 #  visible        :boolean          default(TRUE), not null
+#  title          :string
+#  body           :text
 #
 # Indexes
 #
@@ -25,7 +27,14 @@ class Page < ApplicationRecord
   validates :title, :body, presence: true
 
   translates :title, :body, fallbacks_for_empty_translations: true
+
+  class Translation
+    has_rich_text :body
+  end
+
   accepts_nested_attributes_for :translations
+
+  delegate :body=, to: :translation
 
   belongs_to :parent_page, class_name: "Page", optional: true
   has_many :children, class_name: "Page", foreign_key: "parent_page_id"

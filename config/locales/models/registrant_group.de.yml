@@ -1,7 +1,7 @@
 ---
-de:
-  activerecord:
-    attributes:
-      registrant_group:
-        name: Gruppen Name
-    models: 
+"de":
+  "activerecord":
+    "attributes":
+      "registrant_group":
+        "name": >-
+          Gruppen Name

@@ -6,7 +6,7 @@ class Importers::Parsers::Wave < Importers::Parsers::Base
 
   def validate_contents
     if file_contents.first.count < 2
-      @errors << "Not enough columns. Are you sure this is a comma-separated file?"
+      @errors << I18n.t("importers.parsers.not_enough_columns_csv")
     end
   end
 

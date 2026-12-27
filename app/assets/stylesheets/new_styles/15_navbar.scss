@@ -29,6 +29,23 @@ $height: 50px;
   color: white;
 }
 
+.top-bar-left {
+  display: flex;
+  align-items: center;
+}
+
+// Badge showing the current event's short name, so it's always
+// obvious which event you're registering for/managing.
+.nav-event-badge {
+  background-color: white;
+  color: black;
+  font-weight: bold;
+  white-space: nowrap;
+  padding: 0.4em 0.9em;
+  margin: 0.4em 0.75em;
+  border-radius: 4px;
+}
+
 .breadcrumbs {
   padding: 0.5em 1em;
 }
@@ -36,6 +53,22 @@ $height: 50px;
 // search box in the top-bar
 #nav_bar_reg_id {
   width: 90px;
+}
+
+// Prevent FOUC: pre-hide elements before Foundation JS initializes them.
+// Foundation's responsive_toggle shows .title-bar on small/medium and hides it on large+,
+// and hides the .top-bar on small/medium until toggled. Without this, elements flash
+// before Foundation's JS runs.
+@media screen and (min-width: 1024px) {
+  .title-bar[data-responsive-toggle] {
+    display: none;
+  }
+}
+
+@media screen and (max-width: 1023px) {
+  nav.top-bar[id] {
+    display: none;
+  }
 }
 
 .title-bar {

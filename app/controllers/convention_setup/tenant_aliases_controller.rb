@@ -26,6 +26,7 @@ class ConventionSetup::TenantAliasesController < ConventionSetup::BaseConvention
   def create
     @tenant_alias = @tenant.tenant_aliases.build(tenant_alias_params)
     if @tenant_alias.save
+      RequestAcmCertificateJob.perform_later(@tenant_alias.id)
       flash[:notice] = "Created Alias"
       redirect_to tenant_aliases_path
     else
@@ -38,7 +39,6 @@ class ConventionSetup::TenantAliasesController < ConventionSetup::BaseConvention
   def confirm_url
     if @tenant_alias.properly_configured?
       @tenant_alias.update(verified: true)
-      ApartmentAcmeClient::RenewalService.run!
       flash[:notice] = "Alias verified"
     else
       flash[:alert] = "Alias failed to be verified"

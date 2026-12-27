@@ -1,0 +1,107 @@
+# Global ARGs for consistency across stages
+ARG RUNTIME_APT_PACKAGES="libpq5 libfontconfig1 libxrender1 libxext6 libjpeg62-turbo libssl3 curl libvips xfonts-75dpi xfonts-base fontconfig fonts-ipafont-gothic fonts-noto-core mupdf mupdf-tools"
+ARG WKHTMLTOPDF_VERSION=0.12.6.1-3
+ARG NODE_MAJOR=20
+
+# ---- Stage 1: Builder ----
+FROM ruby:4.0.10 AS builder
+
+ARG NODE_MAJOR
+
+RUN apt-get update -qq \
+ && apt-get install -y --no-install-recommends build-essential libpq-dev curl \
+ && curl -fsSL https://deb.nodesource.com/setup_${NODE_MAJOR}.x | bash - \
+ && apt-get install -y nodejs libvips \
+ && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+ENV BUNDLE_PATH=/gems \
+    RAILS_ENV=production \
+    SECRET_KEY_BASE=dummy-for-asset-compilation \
+    APARTMENT_DISABLE_INIT=1
+
+COPY .ruby-version Gemfile Gemfile.lock ./
+RUN bundle config set without 'development test cucumber' \
+ && bundle install --jobs=4 --retry=3
+
+COPY . .
+
+RUN bundle exec rails assets:precompile
+
+# ---- Stage 2: Production ----
+FROM ruby:4.0.10-slim AS production
+
+ARG RUNTIME_APT_PACKAGES
+ARG WKHTMLTOPDF_VERSION
+
+RUN apt-get update -qq \
+&& apt-get install -y --no-install-recommends ${RUNTIME_APT_PACKAGES} \
+&& ARCH=$(dpkg --print-architecture) \
+&& curl -fsSL "https://github.com/wkhtmltopdf/packaging/releases/download/${WKHTMLTOPDF_VERSION}/wkhtmltox_${WKHTMLTOPDF_VERSION}.bookworm_${ARCH}.deb" -o /tmp/wkhtmltox.deb \
+&& dpkg -i /tmp/wkhtmltox.deb \
+&& rm /tmp/wkhtmltox.deb \
+&& rm -rf /var/lib/apt/lists/*
+
+RUN useradd -m -u 1000 app
+
+WORKDIR /app
+
+ENV BUNDLE_PATH=/gems \
+    RAILS_ENV=production \
+    RAILS_LOG_TO_STDOUT=1 \
+    BUNDLE_WITHOUT=development:test:cucumber
+
+COPY --from=builder /gems /gems
+
+COPY --from=builder /app/app ./app
+COPY --from=builder /app/bin ./bin
+COPY --from=builder /app/config ./config
+COPY --from=builder /app/config.ru .
+COPY --from=builder /app/db ./db
+COPY --from=builder /app/lib ./lib
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/Gemfile .
+COPY --from=builder /app/Gemfile.lock .
+COPY --from=builder /app/.ruby-version .
+COPY --from=builder /app/Rakefile .
+COPY --from=builder /app/docker-entrypoint.sh .
+
+RUN mkdir -p tmp/pids log \
+ && chmod +x docker-entrypoint.sh \
+ && chown -R app:app /app
+
+USER app
+
+EXPOSE 3000
+ENTRYPOINT ["./docker-entrypoint.sh"]
+CMD ["bundle", "exec", "puma", "-C", "config/puma.rb"]
+
+# ---- Stage 3: Development (independent of production) ----
+FROM ruby:4.0.10-slim AS development
+
+ARG RUNTIME_APT_PACKAGES
+ARG WKHTMLTOPDF_VERSION
+ARG NODE_MAJOR
+
+RUN apt-get update -qq \
+&& apt-get install -y --no-install-recommends ${RUNTIME_APT_PACKAGES} \
+   build-essential libpq-dev \
+   postgresql-client \
+   vim git \
+&& ARCH=$(dpkg --print-architecture) \
+&& curl -fsSL "https://github.com/wkhtmltopdf/packaging/releases/download/${WKHTMLTOPDF_VERSION}/wkhtmltox_${WKHTMLTOPDF_VERSION}.bookworm_${ARCH}.deb" -o /tmp/wkhtmltox.deb \
+&& dpkg -i /tmp/wkhtmltox.deb \
+&& rm /tmp/wkhtmltox.deb \
+&& curl -fsSL https://deb.nodesource.com/setup_${NODE_MAJOR}.x | bash - \
+&& apt-get install -y nodejs \
+&& rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+ENV BUNDLE_PATH=/gems \
+    RAILS_ENV=development \
+    RAILS_LOG_TO_STDOUT=1 \
+    BUNDLE_WITHOUT=
+
+EXPOSE 3000
+ENTRYPOINT ["./docker-entrypoint.sh"]

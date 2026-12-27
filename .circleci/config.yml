@@ -1,13 +1,14 @@
 version: 2.1
 orbs:
   tablexi: tablexi/standard@0.0.7
+
 executors:
   my_executor:
     # The working directory is important, so that we
     # install/cache everything relative to that location
     working_directory: ~/tmp
     docker:
-      - image: cimg/ruby:3.1.6-node
+      - image: cimg/ruby:4.0.10-node
         environment:
           RAILS_ENV: test
           # Bundle paths are necessary so that the gems are installed within the workspace
@@ -23,8 +24,54 @@ executors:
         environment:
           POSTGRES_USER: ubuntu
           POSTGRES_PASSWORD: password
+
+commands:
+  assume_ci_role:
+    description: >-
+      Exchange the CircleCI OIDC token for short-lived credentials for
+      unicycling-registration-ci-<role>. The credentials are written to
+      BASH_ENV, so later steps in the job use them. Nothing is printed.
+    parameters:
+      role:
+        type: string
+    steps:
+      - run:
+          name: Assume unicycling-registration-ci-<< parameters.role >>
+          command: |
+            set -euo pipefail
+            ROLE_ARN="arn:aws:iam::${AWS_ACCOUNT_ID}:role/unicycling-registration-ci-<< parameters.role >>"
+            TOKEN_FILE="$(mktemp)"
+            printf '%s' "$CIRCLE_OIDC_TOKEN_V2" > "$TOKEN_FILE"
+            CREDS="$(aws sts assume-role-with-web-identity \
+              --role-arn "$ROLE_ARN" \
+              --role-session-name "circleci-${CIRCLE_BUILD_NUM}" \
+              --web-identity-token "file://${TOKEN_FILE}" \
+              --duration-seconds 3600 \
+              --query 'Credentials' --output json)"
+            rm -f "$TOKEN_FILE"
+            {
+              printf 'export AWS_ACCESS_KEY_ID=%q\n' "$(echo "$CREDS" | jq -r '.AccessKeyId')"
+              printf 'export AWS_SECRET_ACCESS_KEY=%q\n' "$(echo "$CREDS" | jq -r '.SecretAccessKey')"
+              printf 'export AWS_SESSION_TOKEN=%q\n' "$(echo "$CREDS" | jq -r '.SessionToken')"
+            } >> "$BASH_ENV"
+            echo "Assumed ${ROLE_ARN}"
+
+  fetch_infra_scripts:
+    description: Clone the pinned unicycling-infra release into ~/unicycling-infra for its ci/ scripts.
+    parameters:
+      ref:
+        type: string
+        default: v0.6.0
+    steps:
+      - run:
+          name: Fetch unicycling-infra ci/ scripts (<< parameters.ref >>)
+          command: |
+            git clone --quiet --depth 1 --branch << parameters.ref >> \
+              https://github.com/rdunlop/unicycling-infra.git ~/unicycling-infra
+
 jobs:
   build:
+    resource_class: large
     executor: my_executor
     steps:
       - checkout
@@ -33,7 +80,8 @@ jobs:
       # Restore the bundle of gems
       - restore_cache:
           key: badges-gemfile-cache-{{ checksum "Gemfile.lock" }}
-      - run: bundle install --without=development --jobs=4 --retry=3
+      - run: bundle config set without 'development'
+      - run: bundle install --jobs=4 --retry=3
 
       - save_cache:
           key: badges-gemfile-cache-{{ checksum "Gemfile.lock" }}
@@ -79,29 +127,117 @@ jobs:
       - store_test_results:
           path: test_results
 
-  release_stage:
-    executor: my_executor
+  build_and_push_docker:
+    machine:
+      image: ubuntu-2204:current
+      docker_layer_caching: true
     steps:
-      - attach_workspace:
-          at: ~/tmp
-
-      - tablexi/wait_for_other_builds
-
+      - checkout
+      - assume_ci_role:
+          role: push
       - run:
-          name: Deploy
-          no_output_timeout: 20m
-          command: bundle exec cap stage deploy
+          name: Login to ECR
+          command: |
+            aws ecr get-login-password --region $AWS_DEFAULT_REGION | \
+              docker login --username AWS --password-stdin \
+              $AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com
+      - run:
+          name: Build and push Docker image
+          command: |
+            ECR_URL=$AWS_ACCOUNT_ID.dkr.ecr.$AWS_DEFAULT_REGION.amazonaws.com/unicycling-registration
+            docker pull $ECR_URL:latest || true
+            docker build --build-arg BUILDKIT_INLINE_CACHE=1 \
+              --cache-from $ECR_URL:latest \
+              -f Dockerfile.production \
+              --target production \
+              -t $ECR_URL:$CIRCLE_SHA1 \
+              -t $ECR_URL:latest .
+            docker push $ECR_URL:$CIRCLE_SHA1
+            docker push $ECR_URL:latest
 
-  release_prod:
-    executor: my_executor
+  # Staging deploy path. Uses the OIDC staging role and the ci/ scripts from unicycling-infra.
+  migrate_db_oidc:
+    parameters:
+      environment:
+        type: string
+    machine:
+      image: ubuntu-2204:current
     steps:
-      - attach_workspace:
-          at: ~/tmp
-
+      - assume_ci_role:
+          role: << parameters.environment >>
+      - fetch_infra_scripts
       - run:
-          name: Deploy
-          no_output_timeout: 20m
-          command: bundle exec cap prod deploy
+          name: db:migrate (<< parameters.environment >>)
+          command: |
+            export APP_NAME=unicycling-registration AWS_REGION=$AWS_DEFAULT_REGION
+            export ENVIRONMENT=<< parameters.environment >> IMAGE_TAG=$CIRCLE_SHA1
+            ~/unicycling-infra/ci/ecs-run-task -- bundle exec rails db:migrate
+
+  sync_translations_oidc:
+    parameters:
+      environment:
+        type: string
+    machine:
+      image: ubuntu-2204:current
+    steps:
+      - assume_ci_role:
+          role: << parameters.environment >>
+      - fetch_infra_scripts
+      - run:
+          name: import_translations_from_yml (<< parameters.environment >>)
+          command: |
+            export APP_NAME=unicycling-registration AWS_REGION=$AWS_DEFAULT_REGION
+            export ENVIRONMENT=<< parameters.environment >> IMAGE_TAG=$CIRCLE_SHA1
+            ~/unicycling-infra/ci/ecs-run-task -- bundle exec rake import_translations_from_yml
+
+  deploy_oidc:
+    parameters:
+      environment:
+        type: string
+    machine:
+      image: ubuntu-2204:current
+    steps:
+      - assume_ci_role:
+          role: << parameters.environment >>
+      - fetch_infra_scripts
+      - run:
+          name: Deploy to ECS (<< parameters.environment >>)
+          command: |
+            export APP_NAME=unicycling-registration AWS_REGION=$AWS_DEFAULT_REGION
+            export ENVIRONMENT=<< parameters.environment >> IMAGE_TAG=$CIRCLE_SHA1
+            ~/unicycling-infra/ci/ecs-deploy
+
+  # Release path: runs only for v* tags. Prod uses the OIDC prod role, which is trusted
+  # only for tag builds (see unicycling-infra modules/ci-oidc).
+  verify_staging_image:
+    machine:
+      image: ubuntu-2204:current
+    steps:
+      - checkout
+      - assume_ci_role:
+          role: prod
+      - fetch_infra_scripts
+      - run:
+          name: Check the tagged commit is on main and passed staging
+          command: |
+            git fetch --quiet origin main
+            git merge-base --is-ancestor "$CIRCLE_SHA1" origin/main \
+              || { echo "error: $CIRCLE_TAG is not on main"; exit 1; }
+            export APP_NAME=unicycling-registration AWS_REGION=$AWS_DEFAULT_REGION ENVIRONMENT=prod
+            ~/unicycling-infra/ci/ecr-verify-tag "staging-${CIRCLE_SHA1}"
+
+  release_tag:
+    machine:
+      image: ubuntu-2204:current
+    steps:
+      - assume_ci_role:
+          role: prod
+      - fetch_infra_scripts
+      - run:
+          name: Tag image release-${CIRCLE_TAG}
+          command: |
+            export APP_NAME=unicycling-registration AWS_REGION=$AWS_DEFAULT_REGION ENVIRONMENT=prod
+            ~/unicycling-infra/ci/ecr-tag "$CIRCLE_SHA1" "release-${CIRCLE_TAG}"
 
 workflows:
   version: 2
@@ -123,8 +259,16 @@ workflows:
           executor: my_executor
           requires:
             - build
-      - release_stage:
+      - build_and_push_docker:
+          filters:
+            branches:
+              only:
+                - main
+      - migrate_db_oidc:
+          name: migrate_staging
+          environment: staging
           requires:
+            - build_and_push_docker
             - rspec
             - tablexi/rubocop
             - tablexi/bundle_audit
@@ -133,18 +277,69 @@ workflows:
             branches:
               only:
                 - main
-      - approve-prod-push:
-          type: approval
+      - sync_translations_oidc:
+          name: sync_translations_staging
+          environment: staging
           requires:
-            - release_stage
+            - migrate_staging
           filters:
             branches:
               only:
                 - main
-      - release_prod:
+      - deploy_oidc:
+          name: deploy_staging
+          environment: staging
           requires:
-            - approve-prod-push
+            - sync_translations_staging
           filters:
             branches:
               only:
                 - main
+
+  # Prod release. Triggered by a v* tag on a commit that is on main and passed staging.
+  release_prod:
+    jobs:
+      - verify_staging_image:
+          filters:
+            tags:
+              only: /^v.*/
+            branches:
+              ignore: /.*/
+      - migrate_db_oidc:
+          name: release_migrate_prod
+          environment: prod
+          requires:
+            - verify_staging_image
+          filters:
+            tags:
+              only: /^v.*/
+            branches:
+              ignore: /.*/
+      - sync_translations_oidc:
+          name: release_sync_translations_prod
+          environment: prod
+          requires:
+            - release_migrate_prod
+          filters:
+            tags:
+              only: /^v.*/
+            branches:
+              ignore: /.*/
+      - deploy_oidc:
+          name: release_deploy_prod
+          environment: prod
+          requires:
+            - release_sync_translations_prod
+          filters:
+            tags:
+              only: /^v.*/
+            branches:
+              ignore: /.*/
+      - release_tag:
+          requires:
+            - release_deploy_prod
+          filters:
+            tags:
+              only: /^v.*/
+            branches:
+              ignore: /.*/

@@ -12,7 +12,7 @@ class NotificationsPreview < ActionMailer::Preview
   end
 
   def send_mass_email
-    Notifications.send_mass_email(email.subject, email.body, addresses)
+    Notifications.send_mass_email(email.subject, email.body, addresses, "opt_out_code_123", reply_to_addresses)
   end
 
   ######### ADMIN
@@ -48,10 +48,16 @@ class NotificationsPreview < ActionMailer::Preview
   end
 
   def email
-    Email.new(body: "<p>This is a mass <b>\"e-mail\"</b> body</p>", subject: "I want to inform all of you")
+    email = MassEmail.new(subject: "I want to inform all of you")
+    email.body = ActionText::RichText.new(body: "<p>This is a mass <b>\"e-mail\"</b> body</p>")
+    email
   end
 
   def addresses
     ["robin+test@dunlopeb.com", "robin+test2@dunlopweb.com"]
+  end
+
+  def reply_to_addresses
+    [EventConfiguration.singleton.contact_email, "organizer@example.com"]
   end
 end

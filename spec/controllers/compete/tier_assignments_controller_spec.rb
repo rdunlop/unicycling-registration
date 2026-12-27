@@ -22,7 +22,7 @@ describe Compete::TierAssignmentsController do
   end
 
   describe "PUT update" do
-    let(:tier_data_file_name) { "#{fixture_path}/sample_tier_assignments.txt" }
+    let(:tier_data_file_name) { file_fixture("sample_tier_assignments.txt") }
     let(:tier_data_file) { Rack::Test::UploadedFile.new(tier_data_file_name, "text/plain") }
     let!(:competitor1) { FactoryBot.create(:event_competitor, competition: competition, bib_number: 101) }
     let!(:competitor2) { FactoryBot.create(:event_competitor, competition: competition, bib_number: 102) }
@@ -36,6 +36,15 @@ describe Compete::TierAssignmentsController do
       expect(competitor2.reload.tier_number).to eq(1)
       expect(competitor3.reload.tier_number).to eq(2)
       expect(competitor4.reload.tier_number).to eq(2)
+    end
+
+    context "when no file is submitted" do
+      it "redirects back with an alert instead of raising" do
+        put :update, params: { competition_id: competition.id }
+
+        expect(response).to redirect_to(competition_tier_assignments_path(competition))
+        expect(flash[:alert]).to eq("Please choose a tier file to upload")
+      end
     end
   end
 end

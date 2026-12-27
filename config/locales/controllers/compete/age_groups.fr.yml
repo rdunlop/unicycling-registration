@@ -1,0 +1,11 @@
+---
+"fr":
+  "controllers":
+    "compete":
+      "age_groups":
+        "combine":
+          "combined": >-
+            %{first_age_group} combiné avec %{second_age_group}
+        "separate":
+          "separated": >-
+            %{age_groups} séparés

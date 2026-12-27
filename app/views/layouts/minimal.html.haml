@@ -2,8 +2,8 @@
 %html
   %head
     = javascript_importmap_tags
-    = yield(:importmap_modules)
     = render partial: "layouts/metatags"
+    = javascript_include_tag "legacy_application", defer: true
     %title
       = @config.short_name
       = t(".registration")
