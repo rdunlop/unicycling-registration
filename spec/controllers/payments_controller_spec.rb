@@ -497,4 +497,40 @@ describe PaymentsController do
       assert_select "a", item.expense_group.to_s
     end
   end
+
+  describe "POST advanced_stripe", :stripe do
+    let(:payment) { FactoryBot.create(:payment, user: @user, transaction_id: nil) }
+
+    before do
+      # update_columns, so that no webhook is registered
+      @config.update_columns(
+        paypal_account: nil,
+        stripe_secret_key: "sk_test_fake",
+        stripe_public_key: "pk_test_fake",
+        stripe_webhook_secret: "whsec_test_fake"
+      )
+      FactoryBot.create(:payment_detail, payment: payment, amount: 20.00)
+    end
+
+    it "creates a checkout session and renders the redirect to it" do
+      stub_stripe_api([200, { id: "cs_test_123", object: "checkout.session" }])
+
+      post :advanced_stripe, params: { id: payment.to_param }
+
+      expect(response.body).to include('sessionId: "cs_test_123"')
+
+      request = stripe_requests.sole
+      expect(request).to have_attributes(http_method: :post, path: "/v1/checkout/sessions")
+      # payment_method_types is not accepted by the API version the gem pins
+      expect(request.headers["Stripe-Version"]).to eq("2022-11-15")
+      expect(request.params).to include(
+        "client_reference_id" => payment.invoice_id,
+        "payment_method_types" => { "0" => "card" }
+      )
+      expect(request.params["line_items"].values.sole).to include(
+        "quantity" => "1",
+        "price_data" => include("currency" => "USD", "unit_amount" => "2000")
+      )
+    end
+  end
 end
