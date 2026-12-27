@@ -32,7 +32,6 @@
 
 //= require attending
 //= require block_displayer
-//= require block_enabler_by_radio
 //= require block_visible
 //= require block_visible_based_on_select
 //= require chosen_enabler
@@ -43,8 +42,6 @@
 //= require flash_highlight
 //= require inline_editor
 //= require input_enabler
-//= require jquery.are-you-sure
-//= require jquery.placeholder
 //= require lane_assignment
 //= require lodging_adder
 //= require payments
