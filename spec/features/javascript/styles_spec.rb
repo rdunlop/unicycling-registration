@@ -46,4 +46,14 @@ describe 'The styles page', :js do
 
     expect(find('#end_datetime').value).to eq('2015/05/12 14:00')
   end
+
+  it 'shows what a failed drag to re-order looks like' do
+    check 'fail_save'
+    first_row = find('tr#styles_entry_1')
+    last_row = find('tr#styles_entry_3')
+    first_row.drag_to(last_row, x: 10, y: last_row.evaluate_script('this.offsetHeight') - 2, offset: :top)
+
+    expect(page).to have_css('.sortable_error', text: 'The new order was not saved. This is an example of a failed save.')
+    expect(page).to have_css('tr:first-child#styles_entry_1')
+  end
 end

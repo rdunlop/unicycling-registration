@@ -117,6 +117,23 @@ var get_sortable_string = function() {
   return parts.join('&') + additional;
 };
 
+// Say that a new order was not saved, and put the dragged row back
+var sort_failed = function(evt, request) {
+  var list = $(evt.from);
+  var rows = list.children().not(evt.item);
+  if (evt.oldIndex < rows.length) {
+    rows.eq(evt.oldIndex).before(evt.item);
+  } else {
+    list.append(evt.item);
+  }
+
+  // a 422 response explains why, in plain text
+  var reason = request.status === 422 ? ' ' + request.responseText : '';
+  $('<div class="alert-box callout alert sortable_error" role="alert">')
+    .text('The new order was not saved.' + reason + ' Reload the page and try again.')
+    .insertBefore(list.closest('table'));
+};
+
 var set_sortable = function() {
   $('.drag_drop_sortable').each(function() {
     Sortable.create(this, {
@@ -125,12 +142,18 @@ var set_sortable = function() {
       onEnd: function(evt){
         if (evt.newIndex === evt.oldIndex) return; // order unchanged
 
+        $('.sortable_error').remove();
+        var moved = evt.item.id.match(/\d+$/);
+
         $.ajax({
           type: 'post',
-          data: get_sortable_string(),
+          data: get_sortable_string() + (moved ? '&moved_id=' + moved[0] : ''),
           dataType: 'script',
-          complete: function(request){
+          success: function(){
             flashHighlight($('.drag_drop_sortable'));
+          },
+          error: function(request){
+            sort_failed(evt, request);
           },
           url: $('.drag_drop_sortable').data('target')});
       }

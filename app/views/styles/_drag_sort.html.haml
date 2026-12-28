@@ -11,12 +11,14 @@
           %td= index + 1
 
 = render layout: "styles/example", locals: { id: "drag-heats", title: "Drag to re-order heat lanes", script: "legacy_application.js (SortableJS)", used_on: "a competition's heats (/competitions/:id/heats)" } do
+  = label_tag "fail_save", "Pretend that saving fails"
+  = check_box_tag "fail_save"
   %table
     %thead
       %tr
         %th Lane
         %th Competitor
-    %tbody.drag_drop_sortable{ data: { target: demo_styles_path } }
+    %tbody.drag_drop_sortable{ data: { target: demo_styles_path, additional: "fail_save" } }
       - ["Scott", "Robin", "Jim"].each_with_index do |name, index|
         %tr{ id: "styles_entry_#{index + 1}" }
           %td= index + 1
