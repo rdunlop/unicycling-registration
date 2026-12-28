@@ -57,7 +57,7 @@ gem 'hcaptcha'
 gem 'http_accept_language'
 gem 'order_as_specified'
 gem 'paper_trail'
-gem 'avo', '~> 3.35.7'
+gem 'avo', '~> 4.5.27'
 gem 'puma'
 gem 'rake'
 gem 'redis'
@@ -110,13 +110,13 @@ end
 
 group :test do
   gem 'capybara'
-  gem 'codeclimate_circle_ci_coverage'
   gem 'cuprite' # drives headless Chrome for js: true specs
   gem 'database_cleaner'
   gem 'rspec_junit_formatter' # per circleCI https://circleci.com/docs/test-metadata
   gem 'rspec-rails'
 
   gem "shoulda-matchers", require: false
+  gem 'simplecov', '>= 1.3.3', require: false
 
   gem 'rspec-instafail', require: false
 end

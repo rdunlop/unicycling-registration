@@ -3,7 +3,7 @@ require 'simplecov'
 # run coverage when on CI
 if ENV['CI']
   SimpleCov.start 'rails' do
-    add_filter '/spec/'
+    skip '/spec/'
   end
 end
 

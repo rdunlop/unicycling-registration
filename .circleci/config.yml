@@ -27,6 +27,14 @@ executors:
           POSTGRES_PASSWORD: password
 
 commands:
+  install_gems:
+    description: Restore the cached bundle of gems, then install any that are missing.
+    steps:
+      - restore_cache:
+          key: badges-gemfile-cache-{{ checksum "Gemfile.lock" }}
+      - run: bundle config set without 'development'
+      - run: bundle install --jobs=4 --retry=3
+
   assume_ci_role:
     description: >-
       Exchange the CircleCI OIDC token for short-lived credentials for
@@ -78,11 +86,7 @@ jobs:
       - checkout
 
       # Gems
-      # Restore the bundle of gems
-      - restore_cache:
-          key: badges-gemfile-cache-{{ checksum "Gemfile.lock" }}
-      - run: bundle config set without 'development'
-      - run: bundle install --jobs=4 --retry=3
+      - install_gems
 
       - save_cache:
           key: badges-gemfile-cache-{{ checksum "Gemfile.lock" }}
@@ -130,6 +134,25 @@ jobs:
       # Save test results for timing analysis
       - store_test_results:
           path: test_results
+
+  # Fails a PR which breaks the assets, instead of the image build on main.
+  # Keep the command and environment the same as the builder stage of Dockerfile.production.
+  assets_precompile:
+    # Not my_executor: the image build has no database, so neither does this job.
+    working_directory: ~/tmp
+    docker:
+      - image: cimg/ruby:4.0.10-node
+        environment:
+          RAILS_ENV: production
+          SECRET_KEY_BASE: dummy-for-asset-compilation
+          APARTMENT_DISABLE_INIT: "1"
+          BUNDLE_PATH: ~/tmp/vendor/bundle
+          BUNDLE_APP_CONFIG: ~/tmp/vendor/bundle
+    steps:
+      - attach_workspace:
+          at: ~/tmp
+      - run: bundle config set without 'development test cucumber'
+      - run: bundle exec rails assets:precompile
 
   build_and_push_docker:
     machine:
@@ -251,11 +274,10 @@ workflows:
       - rspec:
           requires:
             - build
-      - tablexi/rubocop:
-          executor: my_executor
+      - assets_precompile:
           requires:
             - build
-      - tablexi/bundle_audit:
+      - tablexi/rubocop:
           executor: my_executor
           requires:
             - build
@@ -273,9 +295,9 @@ workflows:
           environment: staging
           requires:
             - build_and_push_docker
+            - assets_precompile
             - rspec
             - tablexi/rubocop
-            - tablexi/bundle_audit
             - tablexi/check_db_schema
           filters:
             branches:
@@ -299,6 +321,17 @@ workflows:
             branches:
               only:
                 - main
+
+  # Gem security warnings. A workflow of its own, so that a failure shows as a failed
+  # check without failing build_test_deploy, which gates merges and the staging deploy.
+  bundle_audit:
+    jobs:
+      - tablexi/bundle_audit:
+          executor: my_executor
+          # No build job here to provide a workspace, so get the code and gems first.
+          pre-steps:
+            - checkout
+            - install_gems
 
   # Prod release. Triggered by a v* tag on a commit that is on main and passed staging.
   release_prod:
