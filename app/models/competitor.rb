@@ -270,13 +270,13 @@ class Competitor < ApplicationRecord
   end
 
   def has_result?
-    Rails.cache.fetch("/competitor/#{id}-#{updated_at}/has_result?") do
+    Rails.cache.fetch("/competitor/#{id}-#{result_cache_version}/has_result?") do
       scoring_calculator.competitor_has_result?(self)
     end
   end
 
   def result
-    Rails.cache.fetch("/competitor/#{id}-#{updated_at}/result") do
+    Rails.cache.fetch("/competitor/#{id}-#{result_cache_version}/result") do
       scoring_calculator.competitor_result(self)
     end
   end
@@ -527,5 +527,13 @@ class Competitor < ApplicationRecord
     else
       CompetitorAgeGroupEntryUpdateJob.perform_later(id)
     end
+  end
+
+  private
+
+  # Removing a result touches the competitor, but `updated_at.to_s` only has
+  # second precision, so a cache key built from it can survive that touch.
+  def result_cache_version
+    updated_at&.to_fs(:usec)
   end
 end
