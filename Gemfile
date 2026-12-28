@@ -110,13 +110,13 @@ end
 
 group :test do
   gem 'capybara'
-  gem 'codeclimate_circle_ci_coverage'
   gem 'database_cleaner'
   gem 'poltergeist'
   gem 'rspec_junit_formatter' # per circleCI https://circleci.com/docs/test-metadata
   gem 'rspec-rails'
 
   gem "shoulda-matchers", require: false
+  gem 'simplecov', '>= 1.3.3', require: false
 
   gem 'rspec-instafail', require: false
 end
