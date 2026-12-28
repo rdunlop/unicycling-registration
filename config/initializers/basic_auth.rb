@@ -12,14 +12,24 @@ require 'rack/auth/basic'
 basic_auth_username = ENV.fetch('BASIC_AUTH_USERNAME', nil)
 basic_auth_password = ENV.fetch('BASIC_AUTH_PASSWORD', nil)
 
-# Same as Rack::Auth::Basic, but lets the ELB health check through without
-# credentials. The ALB target group must check this path, not "/" (which would
-# return 401 behind the gate).
+# Same as Rack::Auth::Basic, but lets these requests through without credentials:
+# - the ELB health check. The ALB target group must check this path, not "/"
+#   (which would return 401 behind the gate).
+# - the callbacks from PayPal and Stripe, which have no credentials to send.
+#   The app checks that each of them really comes from PayPal or Stripe.
 class BasicAuthExceptHealthcheck < Rack::Auth::Basic
+  PAYMENT_CALLBACK_PATHS = %r{\A(?:(?:/[a-z]{2})?/payments/notification|/webhook/endpoint)\z}
+
   def call(env)
-    return @app.call(env) if env['PATH_INFO'] == '/healthcheck'
+    return @app.call(env) if env['PATH_INFO'] == '/healthcheck' || payment_callback?(env)
 
     super
+  end
+
+  private
+
+  def payment_callback?(env)
+    env['REQUEST_METHOD'] == 'POST' && PAYMENT_CALLBACK_PATHS.match?(env['PATH_INFO'])
   end
 end
 
