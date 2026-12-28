@@ -18,6 +18,11 @@ Rails.application.routes.draw do
   post "/webhook/endpoint", to: "stripe_webhooks#create"
 
   scope "(:locale)", locale: /en|fr|de|hu|es|ja|ko|it|da|nl/ do
+    # Pages of the central login host. See Auth::BaseController
+    constraints(LoginHostConstraint.new) do
+      get "sso", to: "auth/placeholders#show", as: :auth_placeholder
+    end
+
     resources :registrant_group_types, only: [:index] do
       shallow do
         resources :registrant_groups do

@@ -1,0 +1,6 @@
+#login_host_placeholder
+  %h1= t(".title")
+  %p{ lang: I18n.locale }= t("language_name")
+  %ul
+    - current_config_available_locales.each do |locale|
+      %li= link_to t("language_name", locale: locale), auth_placeholder_path(locale: locale), hreflang: locale, lang: locale
