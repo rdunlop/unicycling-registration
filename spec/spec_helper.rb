@@ -13,7 +13,6 @@ ENV["RAILS_ENV"] = 'test'
 require File.expand_path('../config/environment', __dir__)
 require 'rspec/rails'
 require 'capybara/rspec'
-require 'capybara/poltergeist'
 require "pundit/rspec"
 require "shoulda/matchers"
 
@@ -25,8 +24,6 @@ Dir[Rails.root.join("spec", "support", "**", "*.rb")].sort.each { |f| require f 
 # other rails specs (which would have initialized/created the following directories)
 require 'fileutils'
 FileUtils.mkdir_p Rails.root.join("tmp", "cache")
-
-Capybara.javascript_driver = :poltergeist
 
 RSpec.configure do |config|
   config.infer_spec_type_from_file_location!

@@ -1,6 +1,7 @@
 version: 2.1
 orbs:
   tablexi: tablexi/standard@0.0.7
+  browser-tools: circleci/browser-tools@2.4.3
 
 executors:
   my_executor:
@@ -107,6 +108,9 @@ jobs:
     steps:
       - attach_workspace:
           at: ~/tmp
+
+      # Headless Chrome, for the js: true specs
+      - browser-tools/install_chrome
 
       - run:
           name: Wait for db
