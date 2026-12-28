@@ -127,6 +127,25 @@ jobs:
       - store_test_results:
           path: test_results
 
+  # Fails a PR which breaks the assets, instead of the image build on main.
+  # Keep the command and environment the same as the builder stage of Dockerfile.production.
+  assets_precompile:
+    # Not my_executor: the image build has no database, so neither does this job.
+    working_directory: ~/tmp
+    docker:
+      - image: cimg/ruby:4.0.10-node
+        environment:
+          RAILS_ENV: production
+          SECRET_KEY_BASE: dummy-for-asset-compilation
+          APARTMENT_DISABLE_INIT: "1"
+          BUNDLE_PATH: ~/tmp/vendor/bundle
+          BUNDLE_APP_CONFIG: ~/tmp/vendor/bundle
+    steps:
+      - attach_workspace:
+          at: ~/tmp
+      - run: bundle config set without 'development test cucumber'
+      - run: bundle exec rails assets:precompile
+
   build_and_push_docker:
     machine:
       image: ubuntu-2204:current
@@ -247,6 +266,9 @@ workflows:
       - rspec:
           requires:
             - build
+      - assets_precompile:
+          requires:
+            - build
       - tablexi/rubocop:
           executor: my_executor
           requires:
@@ -269,6 +291,7 @@ workflows:
           environment: staging
           requires:
             - build_and_push_docker
+            - assets_precompile
             - rspec
             - tablexi/rubocop
             - tablexi/bundle_audit
