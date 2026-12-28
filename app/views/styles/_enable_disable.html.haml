@@ -13,11 +13,13 @@
       %td.event_choice
         = select_tag :styles_disabled_category, options_for_select(["Expert", "Novice"])
 
-= render layout: "styles/example", locals: { id: "clear-event-choices", title: "Unchecking an event clears its choices", script: "attending.js", used_on: "meant for a registrant's Events step, but it does nothing there" } do
-  %p
-    The script looks for a surrounding "div.event_choices", which no real page has. This example adds one, so that the script can be seen.
-  .event_choices
-    = check_box_tag :styles_primary, "1", true, class: "primary_checkbox"
-    = label_tag :styles_primary, "100m race"
-    = select_tag :styles_primary_category, options_for_select(["Expert", "Novice"])
-    = text_field_tag :styles_primary_note, "my note"
+= render layout: "styles/example", locals: { id: "clear-event-choices", title: "Unchecking an event clears its choices", script: "attending.js", used_on: "a registrant's Events step" } do
+  %table.events
+    %tr.event
+      %td.event_choice
+        = check_box_tag :styles_primary, "1", true, class: "primary_checkbox"
+        = label_tag :styles_primary, "100m race"
+      %td.event_choice
+        = select_tag :styles_primary_category, options_for_select(["Expert", "Novice"]), include_blank: true
+      %td.event_choice
+        = text_field_tag :styles_primary_note, "my note"
