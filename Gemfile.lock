@@ -657,7 +657,7 @@ GEM
     validates_email_format_of (1.8.2)
       i18n (>= 0.8.0)
       simpleidn
-    validates_timeliness (8.0.0)
+    validates_timeliness (8.0.1)
       activemodel (>= 8.0.0, < 9)
       timeliness (>= 0.3.10, < 1)
     view_component (4.25.0)
