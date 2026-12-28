@@ -1,0 +1,7 @@
+= render layout: "styles/example", locals: { id: "unsaved-changes", title: "Unsaved changes warning", script: "jquery.are-you-sure.js, started by legacy_application.js", used_on: "every form without the no_dirty_check class, such as Convention Setup edit pages" } do
+  %p Type in this box, then try to leave or reload the page. The other example forms on this page turn the warning off.
+  = form_tag demo_styles_path do
+    .field
+      = label_tag :styles_unsaved, "Change me"
+      = text_field_tag :styles_unsaved, "original value"
+    = submit_tag "Save", class: "button"

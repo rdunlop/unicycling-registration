@@ -1,0 +1,40 @@
+= render layout: "styles/example", locals: { id: "highlight-matching", title: "Highlight numbers which do or don't match", script: "competitors.js", used_on: "a competition's page (judging summary)" } do
+  %table
+    %tbody
+      %tr.js--highlightMatching
+        %td Judge A
+        %td.js--shouldMatch 10
+        %td.js--shouldMatch 10
+      %tr.js--highlightMatching
+        %td Judge B
+        %td.js--shouldMatch 10
+        %td.js--shouldMatch 9
+
+= render layout: "styles/example", locals: { id: "highlight-duplicates", title: "Highlight repeated values", script: "competitors.js", used_on: "Review Heats, and the artistic score entry page" } do
+  %table
+    %tbody.js--shouldNotMatchSet
+      %tr
+        %td.js--shouldNotMatch 8.5
+        %td.js--shouldNotMatch 7.0
+        %td.js--shouldNotMatch 8.5
+
+= render layout: "styles/example", locals: { id: "highlight-blank", title: "Highlight empty or filled cells", script: "competitors.js", used_on: "Swiss results, and the competition songs pages" } do
+  %table
+    %thead
+      %tr
+        %th Pink if empty
+        %th Pink if filled
+    %tbody
+      %tr
+        %td.js--highlightIfBlank
+        %td.js--highlightIfNotBlank WARN: Competitor already has result
+      %tr
+        %td.js--highlightIfBlank Filled
+        %td.js--highlightIfNotBlank
+
+= render layout: "styles/example", locals: { id: "shrink-to-fit", title: "Shrink long names to fit their lane", script: "lane_assignment.js", used_on: "a competition's lane assignments (/competitions/:id/lane_assignments)" } do
+  .lane_assignments_list
+    .occupied_lane
+      %p.lane 1
+      %p.registrant.js--shrinkToFit.bib_number #101
+      %p.registrant.js--shrinkToFit Bartholomew Featherstonehaugh

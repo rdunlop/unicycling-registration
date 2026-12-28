@@ -1,0 +1,9 @@
+= render layout: "styles/example", locals: { id: "inline-editing", title: "Edit in place", script: "inline_editor.js", used_on: "a competition's Age Groups page (/competitions/:id/age_groups)" } do
+  .js--inlineEdit
+    .js--inlineEditDisplay
+      Combined 9-10 and 11-12
+      = link_to "✎", "#", class: "js--inlineEditOpen", title: "Rename", aria: { label: "Rename" }
+    = form_tag demo_styles_path, method: :put, class: "js--inlineEditForm is--hidden no_dirty_check" do
+      = text_field_tag :styles_name, "Combined 9-10 and 11-12"
+      = submit_tag "Rename", class: "button tiny secondary"
+      = link_to "Cancel", "#", class: "js--inlineEditCancel"

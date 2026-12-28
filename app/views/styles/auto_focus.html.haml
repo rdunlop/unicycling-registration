@@ -1,0 +1,11 @@
+%h1 Select box which opens on page load
+
+%p
+  Script: competitors.js (select2).
+  Used on: Manage One Registrant (/registrants/manage_one).
+
+.field
+  = label_tag :styles_auto_focus, "Registrant"
+  = select_tag :styles_auto_focus, options_for_select(["#1 Scott", "#2 Robin", "#3 Jim"]), include_blank: true, class: "chosen-select js--autoFocus"
+
+= link_to "Back to the styles page", styles_path(anchor: "select-boxes"), class: "back_link"

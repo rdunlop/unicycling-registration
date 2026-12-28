@@ -1,0 +1,34 @@
+= render layout: "styles/example", locals: { id: "nested-rows", title: "Add and remove rows", script: "cocoon", used_on: "Convention Setup, a lodging room type's edit page" } do
+  = simple_form_for(LodgingRoomType.new, as: :styles_room_type, url: demo_styles_path, html: { class: "no_dirty_check" }) do |f|
+    %table
+      %thead
+        %tr
+          %th Room Option Name
+          %th Room Option Price
+          %th
+      %tbody#lodging_room_options
+        = f.simple_fields_for :lodging_room_options, [LodgingRoomOption.new(name: "Single bed")] do |member_f|
+          = render "convention_setup/lodging_room_types/lodging_room_option_fields", f: member_f
+    = link_to_add_association "add new room option", f, :lodging_room_options, partial: "convention_setup/lodging_room_types/lodging_room_option_fields", data: { association_insertion_node: "#lodging_room_options", association_insertion_method: "append" }, class: "button secondary"
+
+= render layout: "styles/example", locals: { id: "nested-dates", title: "Added row with the next date filled in", script: "lodging_adder.js and date_picker.js (on cocoon's insert event)", used_on: "Convention Setup, a lodging room option's edit page" } do
+  = simple_form_for(LodgingRoomOption.new, as: :styles_room_option, url: demo_styles_path, html: { class: "no_dirty_check" }) do |f|
+    %table
+      %thead
+        %tr
+          %th Date Offered
+          %th
+      %tbody#lodging_days
+        = f.simple_fields_for :lodging_days, [LodgingDay.new(date_offered: Date.new(2015, 5, 20))] do |member_f|
+          = render "convention_setup/lodging_room_options/lodging_day_fields", f: member_f
+    = link_to_add_association "add new date", f, :lodging_days, partial: "convention_setup/lodging_room_options/lodging_day_fields", data: { association_insertion_node: "#lodging_days", association_insertion_method: "append" }, class: "button secondary"
+
+= render layout: "styles/example", locals: { id: "nested-select-boxes", title: "Added row with a searchable select box", script: "legacy_application.js (starts the select box in the new row)", used_on: "a competitor's edit page (\"add another member\")" } do
+  = simple_form_for(Competitor.new, as: :styles_competitor, url: demo_styles_path, html: { class: "no_dirty_check" }) do |f|
+    = link_to_add_association "add another member", f, :members, partial: "competitors/member_fields"
+
+= render layout: "styles/example", locals: { id: "nested-autofocus", title: "Added row takes the cursor", script: "legacy_application.js (focuses the autofocus field of the new row)", used_on: "Convention Setup, an age group type's edit page" } do
+  = simple_form_for(AgeGroupType.new, as: :styles_age_group_type, url: demo_styles_path, html: { class: "no_dirty_check" }) do |f|
+    %table
+      %tbody#styles_age_group_entries
+    = link_to_add_association "add new", f, :age_group_entries, partial: "styles/autofocus_row_fields", data: { association_insertion_node: "#styles_age_group_entries", association_insertion_method: "append" }

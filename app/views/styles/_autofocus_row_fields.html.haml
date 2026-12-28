@@ -1,0 +1,3 @@
+%tr.item.nested-fields
+  %td= f.input :short_description, label: false, autofocus: true
+  %td= link_to_remove_association t("delete"), f, { data: { confirm: t("are_you_sure") } }

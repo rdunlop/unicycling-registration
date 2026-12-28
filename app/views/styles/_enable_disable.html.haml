@@ -1,0 +1,31 @@
+= render layout: "styles/example", locals: { id: "enable-by-checkbox", title: "Enable a field with a checkbox", script: "input_enabler.js", used_on: "Convention Setup, a lodging room type's edit page" } do
+  = label_tag :styles_limit_quantities, "Limit quantities available"
+  = check_box_tag :styles_limit_quantities, "1", false, class: "js--inputEnable", data: { targets: "js--inputConditional" }
+  = label_tag :styles_maximum_available, "Maximum available"
+  = number_field_tag :styles_maximum_available, nil, class: "js--inputConditional"
+
+= render layout: "styles/example", locals: { id: "event-choice-form", title: "Event choice type", script: "event_choice_creation_manager.js", used_on: "Convention Setup, an event choice's edit page" } do
+  %p
+    Today every type leaves all of the fields enabled: the script's "switch" has no "break", so each case runs on into the last one.
+  = simple_form_for(EventChoice.new, as: :event_choice, url: demo_styles_path, html: { class: "js--eventChoiceForm no_dirty_check" }) do |f|
+    = f.input :cell_type, collection: ["boolean", "text", "best_time"], include_blank: false
+    = f.input :multiple_values
+    = f.input :optional, as: :boolean
+
+= render layout: "styles/example", locals: { id: "disabled-event", title: "Disabled event", script: "attending.js", used_on: "a registrant's Events step, for an event which can no longer be changed" } do
+  %table.events
+    %tr.event.disabled_event
+      %td.event_choice
+        = label_tag :styles_disabled_signed_up, "Closed event"
+        = check_box_tag :styles_disabled_signed_up, "1", true
+      %td.event_choice
+        = select_tag :styles_disabled_category, options_for_select(["Expert", "Novice"])
+
+= render layout: "styles/example", locals: { id: "clear-event-choices", title: "Unchecking an event clears its choices", script: "attending.js", used_on: "meant for a registrant's Events step, but it does nothing there" } do
+  %p
+    The script looks for a surrounding "div.event_choices", which no real page has. This example adds one, so that the script can be seen.
+  .event_choices
+    = check_box_tag :styles_primary, "1", true, class: "primary_checkbox"
+    = label_tag :styles_primary, "100m race"
+    = select_tag :styles_primary_category, options_for_select(["Expert", "Novice"])
+    = text_field_tag :styles_primary_note, "my note"

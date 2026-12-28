@@ -1,0 +1,3 @@
+<% if params[:flash].present? %>
+  flashHighlight($("#styles_flash_target"), "<%= j params[:flash] %>");
+<% end %>

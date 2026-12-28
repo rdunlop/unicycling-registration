@@ -1,0 +1,42 @@
+= render layout: "styles/example", locals: { id: "tooltips", title: "Tooltips", script: "registrants.js (Foundation tooltip on every element with a title)", used_on: "a registrant's Events step" } do
+  %p
+    %span.label{ title: "This was already paid for, and can't be removed" } Paid for
+  %p
+    .music_help{ title: "You will upload your music after you finish registering" } Upload music
+  %p
+    Help bubble:
+    .help_bubble{ title: "This is some help text" }
+
+= render layout: "styles/example", locals: { id: "tab-panels", title: "Tabs", script: "Foundation, started by app/javascript/application.js", used_on: "Results (/public_results) and a registrant's Events step" } do
+  %ul.tabs#styles-tabs{ data: { tabs: true } }
+    %li.tabs-title.is-active
+      %a{ href: "#styles-tab-all" } All
+    %li.tabs-title
+      %a{ href: "#styles-tab-track" } Track
+  .tabs-content{ data: { tabs_content: "styles-tabs" } }
+    .tabs-panel.is-active#styles-tab-all All events.
+    .tabs-panel#styles-tab-track Track events.
+
+= render layout: "styles/example", locals: { id: "dismissable-banners", title: "Dismissable banners", script: "Foundation", used_on: "every page on a test or non-live system" } do
+  .alert-box.callout.success.top_banner{ data: { closable: true } }
+    Non-Live System. Emails are not sent from this system.
+    %a.close-button{ data: { close: true }, href: "#" } &times;
+
+= render layout: "styles/example", locals: { id: "menus", title: "Drop-down and small-screen menus", script: "Foundation", used_on: "the navigation bars on every page (narrow the window to see the menu button)" } do
+  .title-bar{ data: { responsive_toggle: "styles-menu", hide_for: "large" } }
+    .title-bar-title{ data: { toggle: true } }
+      %a{ href: "#" }
+        %button.menu-icon{ type: "button" }
+        = "Pages"
+  %nav.top-bar#styles-menu
+    .top-bar-left
+      %ul.menu.horizontal{ data: { responsive_menu: "drilldown medium-dropdown" } }
+        %li
+          %a{ href: "#menus" } Results
+          %ul.menu.vertical
+            %li
+              %a{ href: "#menus" } Freestyle
+            %li
+              %a{ href: "#menus" } Track
+        %li
+          %a{ href: "#menus" } About

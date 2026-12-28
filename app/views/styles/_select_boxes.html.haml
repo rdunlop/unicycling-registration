@@ -1,0 +1,10 @@
+= render layout: "styles/example", locals: { id: "select-boxes", title: "Searchable select boxes", script: "chosen_enabler.js and competitors.js (select2, with its translations)", used_on: "Award Labels (/award_labels)" } do
+  .field
+    = label_tag :styles_single, "One choice"
+    = select_tag :styles_single, options_for_select(["Freestyle", "Trials", "Track", "Flatland"]), include_blank: true, class: "chosen-select"
+  .field
+    = label_tag :styles_multiple, "Several choices"
+    = select_tag :styles_multiple, options_for_select(["Scott", "Robin", "Jim"]), multiple: true, class: "chosen-select"
+  %p
+    = link_to "A select box which opens when the page loads", auto_focus_styles_path
+    (data entry pages, such as Manage One Registrant).

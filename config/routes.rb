@@ -834,7 +834,14 @@ Rails.application.routes.draw do
   post "/subscriptions/:id", to: "subscriptions#subscribe", as: "subscribe"
   get "/unsubscribe", to: "subscriptions#unsubscribe", as: "unsubscribe"
 
-  resources :styles, only: :index
+  resources :styles, only: :index do
+    collection do
+      get :auto_focus
+      get :popup
+      # The target of the forms, links and AJAX calls in the examples. It changes nothing.
+      match :demo, via: %i[get post put patch delete]
+    end
+  end
   get "/new", to: redirect("/tenants")
 
   mount Avo::Engine, at: "/admin"

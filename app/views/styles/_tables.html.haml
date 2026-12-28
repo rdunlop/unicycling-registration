@@ -1,0 +1,33 @@
+= render layout: "styles/example", locals: { id: "sortable-tables", title: "Sortable tables", script: "legacy_application.js (DataTables)", used_on: "Payments Summary, an expense group (/payment_summary/expense_groups/:id)" } do
+  %table.sortable
+    %thead
+      %tr
+        %th Item
+        %th Number sold
+    %tbody
+      %tr
+        %td T-Shirt
+        %td 12
+      %tr
+        %td Banquet Ticket
+        %td 40
+      %tr
+        %td Medal
+        %td 7
+
+= render layout: "styles/example", locals: { id: "searchable-tables", title: "Searchable tables", script: "legacy_application.js (DataTables)", used_on: "Manage All Registrants (/registrants/manage_all)" } do
+  %table.sortable.searchable
+    %thead
+      %tr
+        %th ID
+        %th Name
+    %tbody
+      %tr
+        %td 1
+        %td Scott Competitor
+      %tr
+        %td 2
+        %td Robin Non-Competitor
+      %tr
+        %td 3
+        %td Jim Spectator
