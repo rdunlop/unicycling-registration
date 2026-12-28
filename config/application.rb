@@ -59,6 +59,9 @@ module Workspace
     config.usa_wildapricot_api_key = ENV["USA_WILDAPRICOT_API_KEY"]
 
     config.domain = ENV["DOMAIN"]
+    # The subdomain of DOMAIN where every convention's users sign in, eg: "login".
+    # Leave unset to sign in on each convention's own site.
+    config.auth_subdomain = ENV["AUTH_SUBDOMAIN"].to_s.strip.downcase.presence
     # Forces SSL connections
     config.ssl_enabled = ENV["SSL_ENABLED"] == "true"
 

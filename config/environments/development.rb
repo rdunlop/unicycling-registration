@@ -91,4 +91,5 @@ Rails.application.configure do
 
   config.hosts << "test.lvh.me"
   config.hosts << "testing.lvh.me"
+  config.hosts << "#{config.auth_subdomain}.lvh.me" if config.auth_subdomain
 end
