@@ -1,0 +1,29 @@
+%h1= t("registrants.copies.summary.title")
+
+- if @copied.any?
+  %h2= t("registrants.copies.summary.copied", count: @copied.size)
+  %ul
+    - @copied.each do |registrant, warnings|
+      %li
+        %strong= registrant.full_name
+        (#{t(registrant.registrant_type)})
+        \-
+        = link_to t("registrants.copies.summary.continue"), registrant_build_index_path(registrant)
+        - incomplete = !(registrant.contact_detail || registrant.build_contact_detail).valid?
+        - if warnings.any? || incomplete
+          %ul
+            - warnings.each do |warning|
+              %li= t("registrants.copies.warnings.#{warning}")
+            - if incomplete
+              %li= t("registrants.copies.warnings.contact_details")
+
+- if @failed.any?
+  %h2= t("registrants.copies.summary.failed", count: @failed.size)
+  %ul
+    - @failed.each do |name, reason|
+      %li
+        %strong= name || t("registrants.copies.summary.unknown_person")
+        \-
+        = reason
+
+%p= link_to t("registrants.copies.summary.done"), user_registrants_path(current_user), class: "back_link"

@@ -6,21 +6,20 @@
       %a{ href: "#tabs-new-registrant" } New Registrant
   .tabs-content{ data: { tabs_content: "new-registrant-tabs" } }
     .tabs-panel{ id: "tabs-copy-from-previous", class: ("is-active" if @copy_from_previous) }
-      %h2 Copy name & address from a previous convention
+      %h2= t("registrants.copies.picker.title")
 
-      %p
-        Choose a registrant from your past conventions to copy the name/address details.
+      - if @previous_people.empty?
+        %p= t("registrants.copies.picker.nobody")
+      - elsif @copy_types.empty?
+        %p= t("registrants.copies.errors.not_open")
+      - else
+        = render "registrants/copy_explanation"
 
-      = form_for(@registrant, url: create_from_previous_registrant_build_index_path(user_id: @user.id, registrant_id: "building")) do |f|
-        = f.hidden_field :registrant_type
-        = render partial: "shared/error_messages", object: @registrant
-        .row.copy_choices
-          .small-12.medium-3.columns
-            = label_tag(:previous_registrant, "Previous Registrant")
-          .small-12.medium-9.columns
-            = select_tag(:previous_registrant, options_for_select(@previous_registrant_options), include_blank: true)
-        = render partial: "/registrants/form_actions", locals: {f: f}
-        = link_to t("cancel"), user_registrants_path(@user)
+        = form_tag registrant_copies_path, method: :post do
+          = hidden_field_tag :registrant_type, @registrant.registrant_type
+          = render "registrants/previous_people", people: @previous_people, types: @copy_types, default_type: @registrant.registrant_type
+          = submit_tag t("registrants.copies.picker.submit"), class: "registration_button"
+          = link_to t("cancel"), user_registrants_path(@user)
 
     .tabs-panel{ id: "tabs-new-registrant", class: ("is-active" unless @copy_from_previous) }
       = simple_form_for(@registrant, url: registrant_build_index_path(user_id: @user.id, registrant_id: "building")) do |f|

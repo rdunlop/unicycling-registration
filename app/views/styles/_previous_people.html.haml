@@ -1,0 +1,7 @@
+= render layout: "styles/example", locals: { id: "previous-people", title: "People from previous conventions", script: "none", used_on: "New Registrant, the Copy From Previous tab (/registrants/new)" } do
+  - people = [PreviousPerson.new(key: "example/1", first_name: "Scott", last_name: "Competitor", birthday: Date.new(1990, 5, 20), registrant_type: "competitor", subdomain: "unicon19", other_subdomains: ["naucc"]),
+    PreviousPerson.new(key: "example/2", first_name: "Robin", last_name: "Non-Competitor", birthday: Date.new(1985, 1, 3), registrant_type: "noncompetitor", subdomain: "naucc", other_subdomains: [], registered_here: true)]
+  = form_tag demo_styles_path, class: "no_dirty_check" do
+    = render "registrants/copy_explanation"
+    = render "registrants/previous_people", people: people, types: ["competitor", "noncompetitor"], default_type: "competitor"
+    = submit_tag t("registrants.copies.picker.submit"), class: "registration_button", data: { disable_with: false }

@@ -6,10 +6,6 @@ class RegistrantPolicy < ApplicationPolicy
     user_record? && !new_registration_closed?(record.registrant_type) && registration_type_for_sale?(record.registrant_type)
   end
 
-  def create_from_previous?
-    create?
-  end
-
   def duplicate_registrant?
     event_planner? || payment_admin? || convention_admin? || super_admin?
   end

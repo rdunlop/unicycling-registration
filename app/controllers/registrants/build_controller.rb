@@ -2,7 +2,7 @@ class Registrants::BuildController < ApplicationController
   include Wicked::Wizard
   before_action :authenticate_user!
 
-  before_action :load_registrant_by_bib_number, except: %i[create create_from_previous]
+  before_action :load_registrant_by_bib_number, except: %i[create]
   before_action :set_steps, except: [:drop_event]
   before_action :setup_wizard, except: [:drop_event]
 
@@ -61,42 +61,6 @@ class Registrants::BuildController < ApplicationController
 
     @registrant.update(registrant_params) unless (wizard_value(step) == :lodging) || (wizard_value(step) == :expenses)
     render_wizard @registrant
-  end
-
-  def create_from_previous
-    copier = RegistrantCopier.new(params[:previous_registrant], params[:registrant][:registrant_type])
-    @registrant = copier.registrant
-    @contact_detail = copier.contact_detail
-    @organization_membership = copier.organization_membership
-
-    @registrant.user = current_user
-    authorize @registrant
-
-    # If there's an organization_membership record, the USA checking will happen after
-    # that is created.
-    @registrant.skip_organization_membership_checking = true if @organization_membership
-
-    @registrant.status = "base_details"
-    if @registrant.save
-      if @contact_detail
-        @contact_detail.registrant = @registrant
-        @contact_detail.save(validate: false) # the contact_detail may not be valid yet.
-      end
-      if @organization_membership
-        @organization_membership.registrant = @registrant
-        @organization_membership.save
-      end
-      session[:copy_from_previous_warnings] ||= []
-      session[:copy_from_previous_warnings] << @registrant.id
-
-      # drop into the **FIRST** step
-      set_steps # reset steps to ensure we get the correct set of steps
-      flash[:notice] = "Previous Registrant Copied Successfully, please review and continue"
-      redirect_to wizard_path(steps.first, registrant_id: @registrant)
-    else
-      flash[:alert] = "Unable to create registrant: #{@registrant.errors.full_messages.join(', ')}"
-      redirect_to new_registrant_path(registrant_type: @registrant.registrant_type, copy_from_previous: true)
-    end
   end
 
   def create

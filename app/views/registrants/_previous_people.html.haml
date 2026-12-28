@@ -1,0 +1,30 @@
+-# people: PreviousPerson list
+-# types: the registrant types which may be chosen
+-# default_type: chosen for somebody whose previous type is not available
+%table.previous_people
+  %thead
+    %tr
+      %th= t("registrants.copies.picker.copy")
+      %th= t("name")
+      %th= t("registrants.copies.picker.register_as")
+  %tbody
+    - people.each_with_index do |person, index|
+      %tr
+        %td
+          = hidden_field_tag "people[#{index}][key]", person.key, id: "people_#{index}_key"
+          = check_box_tag "people[#{index}][selected]", "1", false, id: "people_#{index}_selected"
+        %td
+          = label_tag "people_#{index}_selected", person.name
+          .previous_people__details
+            - if person.birthday
+              = t("registrants.copies.picker.born", date: l(person.birthday, format: :long))
+              %br
+            = t("registrants.copies.picker.from", convention: person.subdomain)
+            - if person.other_subdomains.any?
+              = t("registrants.copies.picker.also_at", conventions: person.other_subdomains.to_sentence)
+            - if person.registered_here?
+              %br
+              %strong= t("registrants.copies.picker.registered_here")
+        %td
+          - chosen = types.include?(person.registrant_type) ? person.registrant_type : default_type
+          = select_tag "people[#{index}][registrant_type]", options_for_select(types.map { |type| [t(type), type] }, chosen), id: "people_#{index}_registrant_type", "aria-label": "#{t('registrants.copies.picker.register_as')}: #{person.name}"
