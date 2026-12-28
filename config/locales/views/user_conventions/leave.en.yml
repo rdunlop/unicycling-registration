@@ -1,0 +1,18 @@
+---
+en:
+  user_conventions:
+    destroy:
+      refused: 'You cannot leave this convention, because you have: %{reasons}.'
+      success: You have left the convention.
+    leave:
+      action: Leave this convention
+      blocked: 'You cannot leave %{convention}, because you have:'
+      confirm: Are you sure you want to leave %{convention}?
+      description: If you joined %{convention} by mistake, you can leave it. You will be signed out.
+      title: Leave this convention
+    leave_blockers:
+      judge_or_volunteer: a judge or volunteer role
+      payments: payments
+      refunds: refunds
+      registrant_access: access to other registrants (including invitations)
+      registrants: registrants (including deleted ones)

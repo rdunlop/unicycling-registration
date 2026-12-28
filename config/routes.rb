@@ -538,6 +538,8 @@ Rails.application.routes.draw do
     end
 
     devise_for :users, controllers: { registrations: "devise/custom_registrations", passwords: "devise/custom_passwords" }
+    # Leave the current convention
+    resource :user_convention, only: [:destroy]
 
     resources :users, only: [] do
       resources :registrants, only: [:index]
