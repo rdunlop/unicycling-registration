@@ -38,7 +38,6 @@
 //= require chosen_enabler
 //= require competitors
 //= require date_picker
-//= require event_choice_creation_manager
 //= require fancybox_enabler
 //= require flash_highlight
 //= require inline_editor
