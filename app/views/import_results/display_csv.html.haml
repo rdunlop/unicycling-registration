@@ -12,7 +12,7 @@
 
 %ul
   %li Column 1: ID
-  %li Column 2: "DQ" or "DNF" or empty
+  %li Column 2: "DQ" or "DNF" or empty (if there are none, you may leave this column out of the whole file)
   - displayer = @competition.results_displayer
   - count = 3
   - displayer.headings.each do |heading|
