@@ -127,7 +127,6 @@ group :development, :test do
   gem 'rubocop', require: false
   gem 'rubocop-rails', require: false
   gem 'rubocop-rspec', require: false
-  gem 'teaspoon-jasmine'
 end
 
 group :unicon, :naucc, :development, :test, :cucumber, :caching do
