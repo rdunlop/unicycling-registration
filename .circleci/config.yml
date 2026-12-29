@@ -154,6 +154,15 @@ jobs:
       - run: bundle config set without 'development test cucumber'
       - run: bundle exec rails assets:precompile
 
+  # `bin/importmap audit` only sees pins which have a version comment
+  importmap_audit:
+    executor: my_executor
+    steps:
+      - checkout
+      - install_gems
+      - run: bin/importmap packages
+      - run: bin/importmap audit
+
   build_and_push_docker:
     machine:
       image: ubuntu-2204:current
@@ -332,6 +341,12 @@ workflows:
           pre-steps:
             - checkout
             - install_gems
+
+  # Security warnings for the JavaScript libraries pinned in config/importmap.rb.
+  # A workflow of its own, for the same reason as bundle_audit.
+  importmap_audit:
+    jobs:
+      - importmap_audit
 
   # Prod release. Triggered by a v* tag on a commit that is on main and passed staging.
   release_prod:
