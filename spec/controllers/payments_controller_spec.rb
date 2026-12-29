@@ -427,6 +427,25 @@ describe PaymentsController do
       end
     end
 
+    describe "for a registrant without a required membership record" do
+      let!(:expense_item) { FactoryBot.create(:expense_item) }
+      let!(:registrant) { FactoryBot.create(:competitor, user: @user) }
+      let(:params) do
+        { payment: { payment_details_attributes: [
+          { registrant_id: registrant.id, line_item_id: expense_item.id, line_item_type: "ExpenseItem", amount: 100 }
+        ] } }
+      end
+
+      before { @config.update(organization_membership_type: "iuf") }
+
+      it "refuses the payment without saving anything" do
+        expect { post :create, params: params }.not_to change { [Payment.count, PaymentDetail.count] }
+        expect(response).to be_successful
+        assert_select "h1", "New payment"
+        expect(response.body).to include("form is incomplete")
+      end
+    end
+
     describe "with invalid params" do
       it "does not create a new payment" do
         # Trigger the behavior that occurs when invalid params are submitted
