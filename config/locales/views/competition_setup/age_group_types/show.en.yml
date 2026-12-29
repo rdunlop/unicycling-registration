@@ -3,4 +3,5 @@ en:
   competition_setup:
     age_group_types:
       show:
-        order_locked: The order cannot be changed while some age groups are combined.
+        order_locked: "The order cannot be changed while some age groups are combined: order each competition from its age groups page instead."
+        custom_order_competitions: "These competitions have their own order, which ignores the order below:"

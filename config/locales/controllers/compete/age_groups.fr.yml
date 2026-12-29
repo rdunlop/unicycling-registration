@@ -9,3 +9,6 @@
         "separate":
           "separated": >-
             %{age_groups} séparés
+        "reset_order":
+          "reset": >-
+            Catégories d'âge ordonnées selon %{age_group_type}
