@@ -13,7 +13,7 @@
 
 class UserConvention < ApplicationRecord
   validates :user, presence: true
-  validates :subdomain, presence: true
+  validates :subdomain, presence: true, uniqueness: { scope: :user_id }
 
   belongs_to :user
 end

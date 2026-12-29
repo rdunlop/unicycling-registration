@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_27_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_081500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1451,6 +1451,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_27_140000) do
     t.string "subdomain", null: false
     t.datetime "updated_at", precision: nil, null: false
     t.integer "user_id", null: false
+    t.index ["user_id", "subdomain"], name: "index_user_conventions_on_user_id_and_subdomain", unique: true
   end
 
   create_table "users", id: :serial, force: :cascade do |t|
