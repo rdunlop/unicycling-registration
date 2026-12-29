@@ -132,12 +132,6 @@ $(() => $(".js--highlightIfNotBlank").each(function() {
   }
 }));
 
-$(() => $(".js--hideElementIfEmpty").each(function() {
-  if ($(this).children().size() === 0) {
-    $("." + $(this).data("hide-target")).hide();
-  }
-}));
-
 $(() => $(".js--autoFocus").each(function() {
   $(this).select2('open');
 }));

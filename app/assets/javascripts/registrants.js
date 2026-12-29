@@ -23,8 +23,6 @@ $(() => $(document).on("click", "#copy_address", function() {
   return false;
 }));
 
-$(document).ready(() => $('input, textarea').placeholder());
-
 $(() => $('select#registrant_contact_detail_attributes_country_residence').change(function(event) {
   const select_wrapper = $('#registrant_contact_detail_attributes_state_wrapper');
 

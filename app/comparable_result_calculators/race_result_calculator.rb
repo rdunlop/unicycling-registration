@@ -26,6 +26,7 @@ class RaceResultCalculator
 
   def eager_load_results_relations(competitors)
     competitors.includes(
+      :time_results,
       :start_time_results,
       :finish_time_results
     )

@@ -79,6 +79,40 @@ describe Tenant do
     end
   end
 
+  describe "reserved subdomains" do
+    before do
+      allow(Rails.configuration).to receive_messages(auth_subdomain: "login", translations_subdomain: "Translate")
+    end
+
+    ["login", "www", "translate", " LOGIN ", "WWW"].each do |subdomain|
+      it "refuses #{subdomain.inspect} for a new tenant" do
+        new_tenant = FactoryBot.build(:tenant, subdomain: subdomain)
+
+        expect(new_tenant).not_to be_valid
+        expect(new_tenant.errors[:subdomain]).to eq(["is reserved"])
+      end
+
+      it "refuses to rename a tenant to #{subdomain.inspect}" do
+        expect(tenant.update(subdomain: subdomain)).to be(false)
+      end
+    end
+
+    ["login", "www", "translate"].each do |subdomain|
+      it "still saves a tenant which is already called #{subdomain.inspect}" do
+        tenant.update_column(:subdomain, subdomain)
+
+        expect(tenant.update(description: "Renamed")).to be(true)
+      end
+    end
+
+    it "only reserves www when nothing is configured" do
+      allow(Rails.configuration).to receive_messages(auth_subdomain: nil, translations_subdomain: "")
+
+      expect(FactoryBot.build(:tenant, subdomain: "login")).to be_valid
+      expect(FactoryBot.build(:tenant, subdomain: "www")).not_to be_valid
+    end
+  end
+
   context "without tenant aliases" do
     it "matches based on the subdomain" do
       expect(described_class.find_tenant_by_hostname("robin.localhost.dev")).to eq(tenant)

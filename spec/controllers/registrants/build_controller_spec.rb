@@ -387,6 +387,28 @@ describe Registrants::BuildController do
     end
   end
 
+  describe "PUT update when a required event choice has been added since registering" do
+    let(:event) { FactoryBot.create(:event) }
+    let(:registrant) { FactoryBot.create(:competitor, user: user) }
+    let!(:sign_up) { FactoryBot.create(:registrant_event_sign_up, event: event, event_category: event.event_categories.first, registrant: registrant) }
+    let!(:event_choice) { FactoryBot.create(:event_choice, event: event, cell_type: "text") }
+
+    it "does not mark the registrant complete when saving the last step" do
+      put :update, params: { registrant_id: registrant.to_param, id: "set_organization_membership" }
+      expect(registrant.reload.status).to eq("contact_details")
+    end
+
+    it "validates the event choices when they are submitted on another step" do
+      put :update, params: {
+        registrant_id: registrant.to_param,
+        id: "add_name",
+        registrant: { first_name: "Newname", registrant_choices_attributes: [{ event_choice_id: event_choice.id, value: "" }] }
+      }
+      expect(response).to be_successful
+      expect(registrant.reload.first_name).not_to eq("Newname")
+    end
+  end
+
   xdescribe "PUT update" do
     describe "with valid params" do
       it "assigns the requested registrant as @registrant" do
