@@ -31,8 +31,10 @@
 
 //= require attending
 //= require block_displayer
-//= require block_visible
+// A $(...) callback runs at once if jQuery is already ready, so a file has to be
+// required after the files which declare what its callbacks use.
 //= require block_visible_based_on_select
+//= require block_visible
 //= require chosen_enabler
 //= require competitors
 //= require date_picker
