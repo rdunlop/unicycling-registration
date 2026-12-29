@@ -7,10 +7,6 @@ Rails.application.config.assets.version = '1.0'
 # Stimulus controllers 404 in production/staging where config.assets.compile = false.
 Rails.application.config.assets.precompile += Dir.glob("app/javascript/controllers/**/*.js").map { |f| f.sub("app/javascript/", "") }
 
-# Similarly, gem-vendored assets resolved via importmap (jquery, foundation from
-# jquery-rails, foundation-rails gems) must be explicitly precompiled in production/staging.
-Rails.application.config.assets.precompile += %w[jquery.js foundation.js]
-
 # Avo ships its CSS already built and minified, using media query syntax such as
 # `(width >= 30rem)` which SassC cannot parse. Leave Avo's files alone and keep
 # compressing our own.

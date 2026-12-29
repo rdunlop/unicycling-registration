@@ -5,15 +5,24 @@ module ApplicationHelper # rubocop:disable Metrics/ModuleLength
   # Devise method invoked after login
   # ensures that the user has a UserConvention record for the current subdomain
   def after_sign_in_path_for(user)
-    # Check to see that the user has a user_convention record after they have signed in
-    subdomain = Apartment::Tenant.current
-    unless user.user_conventions.where(subdomain: subdomain).any?
-      flash[:notice] = I18n.t("application.subdomain.welcome", subdomain: subdomain)
-      # welcome: Welcome to %{subdomain}
-      user.user_conventions.create!(subdomain: subdomain)
-    end
+    join_convention(user, Apartment::Tenant.current)
 
     super
+  end
+
+  # Welcomes the user only when this call is the one which created the record
+  def join_convention(user, subdomain)
+    # Not through user.user_conventions: a failed create would leave an unsaved record on the user
+    user_convention = UserConvention.find_or_create_by!(user_id: user.id, subdomain: subdomain)
+    return unless user_convention.previously_new_record?
+
+    flash[:notice] = I18n.t("application.subdomain.welcome", subdomain: subdomain)
+    # welcome: Welcome to %{subdomain}
+  rescue ActiveRecord::RecordInvalid
+    # A simultaneous sign-in can create the record between our find and our create.
+    # If the unique index catches that, find_or_create_by! finds the record itself;
+    # if the validation catches it, we end up here.
+    raise unless UserConvention.exists?(user_id: user.id, subdomain: subdomain)
   end
 
   def load_config_object_and_i18n

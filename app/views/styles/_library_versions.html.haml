@@ -1,0 +1,8 @@
+= render layout: "styles/example", locals: { id: "library-versions", title: "JavaScript library versions", script: "controllers/library_versions_controller.js, reading the libraries pinned in config/importmap.rb", used_on: "every page" } do
+  %dl{ data: { controller: "library-versions" } }
+    %dt jQuery
+    %dd#jquery_version{ data: { library_versions_target: "jquery" } } Not loaded
+    %dt Foundation
+    %dd#foundation_version{ data: { library_versions_target: "foundation" } } Not loaded
+    %dt SortableJS
+    %dd#sortable_version{ data: { library_versions_target: "sortable" } } Not loaded

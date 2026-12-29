@@ -1467,6 +1467,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_090000) do
     t.string "subdomain", null: false
     t.datetime "updated_at", precision: nil, null: false
     t.integer "user_id", null: false
+    t.index ["user_id", "subdomain"], name: "index_user_conventions_on_user_id_and_subdomain", unique: true
   end
 
   create_table "users", id: :serial, force: :cascade do |t|
