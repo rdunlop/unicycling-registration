@@ -13,7 +13,7 @@ class ExternalResultResultCalculator
 
   def competitor_comparable_result(competitor, with_ineligible: nil) # rubocop:disable Lint/UnusedMethodArgument
     if competitor.has_result?
-      competitor.external_result&.points || 0
+      competitor.external_result.points
     else
       0
     end

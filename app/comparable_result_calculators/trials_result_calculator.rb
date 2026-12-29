@@ -7,14 +7,14 @@ class TrialsResultCalculator
   # returns the result for this competitor
   def competitor_result(competitor)
     if competitor.has_result?
-      return if competitor.trials_result&.status == "DQ"
+      return if competitor.trials_result.status == "DQ"
 
-      competitor.trials_result&.details
+      competitor.trials_result.details
     end
   end
 
   def competitor_comparable_result(competitor, with_ineligible: nil) # rubocop:disable Lint/UnusedMethodArgument
-    if competitor.has_result? && competitor.trials_result
+    if competitor.has_result?
       # Assuming the time result is less than 11.5 days (1,000,000 seconds)
       (competitor.trials_result.points * 1_000_000) - (competitor.trials_result.minutes * 60) - competitor.trials_result.seconds
     else
