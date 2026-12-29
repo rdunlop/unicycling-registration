@@ -20,30 +20,92 @@ describe 'Drag sorting heat lane assignments', :js do
     wait_for_page_scripts
   end
 
-  def lanes
-    assignments.map { |assignment| assignment.reload.lane }
-  end
-
   def row(assignment)
     find("tr#age_group_entry_#{assignment.id}")
   end
 
-  # The server only handles some moves. It swaps lanes one row at a time, which
-  # the unique index on (competition, heat, lane) rejects, and "move_lane" gives
-  # the dragged row the next lane number, which has to be free. So this drags a
-  # row to the bottom, with "move_lane" checked.
-  it 'saves the new lane when a row is dragged to the bottom' do
+  # Drop near the bottom edge of the target row. A row dragged down lands after
+  # the target, and a row dragged up lands where the row below the target was.
+  def drag(assignment, onto:)
+    target = row(onto)
+    y = target.evaluate_script('this.offsetHeight') - 2
+    row(assignment).find('td.handle').drag_to(target, x: 10, y: y, offset: :top)
+  end
+
+  # The rows of the table, in order, each with its lane number
+  def expect_rows(*rows)
+    rows.each.with_index(1) do |(assignment, lane), position|
+      expect(page).to have_css(
+        "tbody.drag_drop_sortable tr:nth-child(#{position})#age_group_entry_#{assignment.id} td:nth-child(3)",
+        exact_text: lane.to_s
+      )
+    end
+  end
+
+  # What a reload of the page shows
+  def expect_saved_rows(*rows)
+    expect_rows(*rows)
+    expect(rows.map { |assignment, _| assignment.reload.lane }).to eq(rows.map(&:last))
+
+    visit current_path
+    expect_rows(*rows)
+  end
+
+  describe 'without "move_lane", which keeps the lane numbers in place' do
+    it 'saves a row moved down' do
+      first, second, third = assignments
+      drag first, onto: second
+
+      expect_saved_rows([second, 1], [first, 2], [third, 3])
+    end
+
+    it 'saves a row moved up' do
+      first, second, third = assignments
+      drag third, onto: first
+
+      expect_saved_rows([first, 1], [third, 2], [second, 3])
+    end
+
+    it 'saves a row moved to the end' do
+      first, second, third = assignments
+      drag first, onto: third
+
+      expect_saved_rows([second, 1], [third, 2], [first, 3])
+    end
+  end
+
+  describe 'with "move_lane", which gives the moved row a new lane number' do
+    before { check 'move_lane' }
+
+    it 'saves a row moved down' do
+      first, second, third = assignments
+      drag first, onto: second
+
+      expect_saved_rows([second, 2], [first, 3], [third, 4])
+    end
+
+    it 'saves a row moved up' do
+      first, second, third = assignments
+      drag third, onto: first
+
+      expect_saved_rows([first, 1], [third, 2], [second, 3])
+    end
+
+    it 'saves a row moved to the end' do
+      first, second, third = assignments
+      drag first, onto: third
+
+      expect_saved_rows([second, 2], [third, 3], [first, 4])
+    end
+  end
+
+  it 'says so, and puts the row back, when the order cannot be saved' do
     first, second, third = assignments
-    check 'move_lane'
+    third.destroy # someone else removed it after this page was loaded
+    drag first, onto: second
 
-    # drop near the bottom edge of the last row, so that it lands after that row
-    last_row = row(third)
-    row(first).find('td.handle').drag_to(last_row, x: 10, y: last_row.evaluate_script('this.offsetHeight') - 2)
-
-    # the server's response redraws the rows, with the new lane number
-    expect(page).to have_css("tbody.drag_drop_sortable tr:nth-child(3)#age_group_entry_#{first.id} td:nth-child(3)", text: '4')
-    expect(page).to have_css("tbody.drag_drop_sortable tr:first-child#age_group_entry_#{second.id}")
-    expect(lanes).to eq([4, 2, 3])
-    expect(third.reload.heat).to eq(1)
+    expect(page).to have_css('.sortable_error', text: 'The new order was not saved')
+    expect(page).to have_css("tbody.drag_drop_sortable tr:first-child#age_group_entry_#{first.id}")
+    expect([first.reload.lane, second.reload.lane]).to eq([1, 2])
   end
 end
