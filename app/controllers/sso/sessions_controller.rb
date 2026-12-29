@@ -29,7 +29,7 @@ module Sso
       session.delete(:sso_state)
       # Warden renews the session id here, which protects against session fixation
       sign_in(:user, result.user)
-      join_convention(result.user)
+      join_convention(result.user, @tenant.subdomain)
 
       redirect_to Sso::ReturnPath.localized(result.return_path, result.locale)
     end
@@ -43,21 +43,6 @@ module Sso
     def redirect_to_canonical_host
       start = sso_start_path(return_path: params[:return_path]&.to_s, intent: params[:intent]&.to_s)
       redirect_to "#{@tenant.base_url}#{start}", allow_other_host: true
-    end
-
-    def join_convention(user)
-      subdomain = @tenant.subdomain
-      return if user.user_conventions.exists?(subdomain: subdomain)
-
-      begin
-        user.user_conventions.find_or_create_by!(subdomain: subdomain)
-      rescue ActiveRecord::RecordInvalid
-        # A simultaneous sign-in got there first
-        raise unless user.user_conventions.exists?(subdomain: subdomain)
-
-        return
-      end
-      flash[:notice] = I18n.t("application.subdomain.welcome", subdomain: subdomain)
     end
 
     def refuse(reason)

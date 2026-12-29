@@ -345,51 +345,53 @@ RSpec.describe "Signing in through the central login host", type: :request do
       end
     end
 
-    # D828 adds this index and a validation, and may land before or after this
-    context "when user_conventions has a unique index" do
-      before do
-        ActiveRecord::Base.connection.add_index "public.user_conventions", %i[user_id subdomain], unique: true, name: "sso_spec_unique"
-      end
-
-      it "joins a new user, and signs in a returning one" do
-        get callback_url
-        get callback_url
-
-        expect(response).to redirect_to("/en/welcome/help")
-        expect(user.user_conventions.reload.count).to eq(1)
-      end
-
-      it "copes with another sign-in joining at the same moment" do
-        url = callback_url
-        FactoryBot.create(:user_convention, user: user, subdomain: "testing")
-        # as it was before the other sign-in added its row
-        missed = false
-        allow_any_instance_of(ActiveRecord::Associations::CollectionProxy).to receive(:exists?).and_return(false)
-        allow_any_instance_of(ActiveRecord::Relation).to receive(:find_by).and_wrap_original do |original, *args|
-          next original.call(*args) if missed || original.receiver.klass != UserConvention
-
-          missed = true
-          nil
-        end
-
-        get url
-
-        expect(missed).to be(true)
-        expect(response).to redirect_to("/en/welcome/help")
-        expect(user.user_conventions.reload.count).to eq(1)
-      end
-    end
-
-    it "copes with a simultaneous sign-in which a validation stops" do
-      url = callback_url
-      allow_any_instance_of(ActiveRecord::Associations::CollectionProxy).to receive(:exists?).and_return(false, true)
-      allow_any_instance_of(ActiveRecord::Associations::CollectionProxy).to receive(:find_or_create_by!)
-        .and_raise(ActiveRecord::RecordInvalid.new(UserConvention.new))
-
-      get url
+    it "joins a new user, and signs in a returning one" do
+      get callback_url
+      get callback_url
 
       expect(response).to redirect_to("/en/welcome/help")
-      expect(flash[:notice]).to be_nil
+      expect(user.user_conventions.reload.count).to eq(1)
+    end
+
+    context "when another sign-in joins the user at the same moment" do
+      # The first lookup misses, as it would if the other request had not saved yet
+      let(:lookups) { [] }
+      let!(:url) { callback_url }
+
+      before do
+        FactoryBot.create(:user_convention, user: user, subdomain: "testing")
+        allow_any_instance_of(UserConvention.all.class).to receive(:find_by).and_wrap_original do |find_by, *args|
+          lookups << args
+          find_by.call(*args) unless lookups.one?
+        end
+      end
+
+      shared_examples "a second sign-in" do
+        it "signs the user in without a welcome or a second record" do
+          get url
+
+          expect(lookups).not_to be_empty
+          expect(response).to redirect_to("/en/welcome/help")
+          expect(signed_in_user).to eq(user)
+          expect(flash[:notice]).to be_nil
+          expect(user.user_conventions.reload.count).to eq(1)
+        end
+      end
+
+      context "and the validation catches it" do
+        it_behaves_like "a second sign-in"
+      end
+
+      context "and the index catches it" do
+        # The other request saves after our validation has passed
+        before do
+          UserConvention.validators_on(:subdomain).grep(ActiveRecord::Validations::UniquenessValidator).each do |validator|
+            allow(validator).to receive(:validate_each)
+          end
+        end
+
+        it_behaves_like "a second sign-in"
+      end
     end
   end
 
