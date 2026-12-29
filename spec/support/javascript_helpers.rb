@@ -8,8 +8,10 @@ module JavascriptHelpers
   end
 
   # Wait until jQuery's ready handlers, which set up the page, have run
+  # Allows longer than Capybara's default wait: on a busy machine, the browser can
+  # take more than those two seconds to answer
   def wait_for_page_scripts
-    Timeout.timeout(Capybara.default_max_wait_time) do
+    Timeout.timeout(15) do
       sleep 0.05 until page.evaluate_script('document.readyState === "complete" && !!window.jQuery && jQuery.isReady')
     end
   end
