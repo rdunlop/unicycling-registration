@@ -56,7 +56,7 @@ describe 'The styles page', :js do
     expect(page).to have_css('.sortable_error', text: 'The new order was not saved. This is an example of a failed save.')
     expect(page).to have_css('tr:first-child#styles_entry_1')
   end
-  
+
   it 'shows the blocks which match the select box' do
     longest_or_shortest = 'Shown for Shortest Time and Longest Time.'
     multi_lap = 'Shown for Timed Multi-Lap.'
