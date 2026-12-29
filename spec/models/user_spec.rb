@@ -130,11 +130,11 @@ describe User do
   context "with user_convention" do
     let(:encrypted_password) { Devise::Encryptor.digest(described_class, "legacy_password") }
     let(:subdomain) { Apartment::Tenant.current }
+    # the user factory has already joined the user to the current convention
     let!(:user_convention) do
-      FactoryBot.create(:user_convention,
-                        user: @user,
-                        legacy_encrypted_password: encrypted_password,
-                        subdomain: subdomain)
+      UserConvention.find_or_initialize_by(user: @user, subdomain: subdomain).tap do |user_convention|
+        user_convention.update!(legacy_encrypted_password: encrypted_password)
+      end
     end
 
     it "is NOT valid with legacy password" do
@@ -158,7 +158,7 @@ describe User do
     end
 
     context "when the user_convention has no legacy password" do
-      let!(:user_convention) { FactoryBot.create(:user_convention, user: @user, legacy_encrypted_password: nil) }
+      let!(:user_convention) { UserConvention.find_by!(user: @user, subdomain: subdomain) }
 
       it "does not allow blank password" do
         expect(@user).not_to be_valid_password(nil)

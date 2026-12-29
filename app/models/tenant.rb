@@ -18,6 +18,8 @@ class Tenant < ApplicationRecord
   validates :subdomain, :description, :admin_upgrade_code, presence: true
   validates :subdomain, uniqueness: true
   validate :subdomain_has_no_spaces
+  # Only checked when the subdomain changes, so that existing tenants still save
+  validate :subdomain_is_not_reserved, if: :will_save_change_to_subdomain?
   before_validation :trim_subdomain
   before_validation :lowercase_subdomain
 
@@ -30,6 +32,11 @@ class Tenant < ApplicationRecord
     return nil if hostname.blank?
 
     TenantAlias.find_by(website_alias: hostname).try(:tenant) || by_first_subdomain(hostname)
+  end
+
+  # Hosts which mean something else, so no convention may use them
+  def self.reserved_subdomains
+    ["www", Rails.configuration.auth_subdomain, Rails.configuration.translations_subdomain].compact_blank.map(&:downcase)
   end
 
   def to_s
@@ -69,5 +76,9 @@ class Tenant < ApplicationRecord
     if subdomain.present? && subdomain.include?(" ")
       errors.add(:subdomain, "Subdomain cannot have spaces")
     end
+  end
+
+  def subdomain_is_not_reserved
+    errors.add(:subdomain, :exclusion) if self.class.reserved_subdomains.include?(subdomain)
   end
 end

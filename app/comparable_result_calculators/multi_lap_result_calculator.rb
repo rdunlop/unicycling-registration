@@ -35,6 +35,7 @@ class MultiLapResultCalculator
 
   def eager_load_results_relations(competitors)
     competitors.includes(
+      :time_results, # used by RaceScoringClass#competitor_dq?
       :start_time_results,
       :finish_time_results
     )

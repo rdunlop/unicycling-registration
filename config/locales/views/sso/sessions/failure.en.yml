@@ -1,0 +1,8 @@
+---
+en:
+  sso:
+    sessions:
+      failure:
+        title: We could not sign you in
+        explanation: The sign-in link has expired or has already been used.
+        try_again: Try signing in again

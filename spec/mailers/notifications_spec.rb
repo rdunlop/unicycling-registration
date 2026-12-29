@@ -5,6 +5,20 @@ describe Notifications do
     @ec = FactoryBot.create(:event_configuration, long_name: "NAUCC 2140", contact_email: "guy@convention.com")
   end
 
+  describe "the From header" do
+    let(:mail) { described_class.updated_current_reg_period("Early", "Late").message }
+
+    before do
+      @ec.update!(short_name: "Full, email\r\n eucwinter@gmail.com - Winter EUC'18")
+    end
+
+    it "is valid whatever the convention is called" do
+      expect(mail.from).to eq(["from@example.com"])
+      expect(mail.smtp_envelope_from).to eq("from@example.com")
+      expect(mail[:from].display_names).to eq(["Full, email eucwinter@gmail.com - Winter EUC'18"])
+    end
+  end
+
   describe "request_registrant_access" do
     let(:mail) do
       described_class.request_registrant_access(FactoryBot.create(:registrant, first_name: "Billy", last_name: "Johnson"),

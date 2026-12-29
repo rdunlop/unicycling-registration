@@ -13,7 +13,6 @@
 //= require jquery_ujs
 //= require dataTables/jquery.dataTables
 //= require dataTables/jquery.dataTables.foundation
-//= require sortablejs
 //= require select2
 //= require select2_locale_fr
 //= require select2_locale_de
@@ -32,19 +31,15 @@
 
 //= require attending
 //= require block_displayer
-//= require block_enabler_by_radio
 //= require block_visible
 //= require block_visible_based_on_select
 //= require chosen_enabler
 //= require competitors
 //= require date_picker
-//= require event_choice_creation_manager
 //= require fancybox_enabler
 //= require flash_highlight
 //= require inline_editor
 //= require input_enabler
-//= require jquery.are-you-sure
-//= require jquery.placeholder
 //= require lane_assignment
 //= require lodging_adder
 //= require payments
