@@ -6,4 +6,8 @@ module AuthHostHelper
     subdomain = Rails.configuration.auth_subdomain
     "#{subdomain}.#{Rails.configuration.domain}" if subdomain.present?
   end
+
+  def auth_base_url
+    "#{Rails.configuration.force_ssl ? 'https' : 'http'}://#{auth_host}"
+  end
 end

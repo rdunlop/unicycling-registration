@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_081500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1234,6 +1234,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_081500) do
     t.index ["user_id", "registrant_id", "event_id"], name: "index_songs_on_user_id_and_registrant_id_and_event_id", unique: true
   end
 
+  create_table "sso_codes", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "tenant_id", null: false
+    t.string "code_digest", null: false
+    t.string "state", null: false
+    t.text "return_path", null: false
+    t.string "locale", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "used_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["code_digest"], name: "index_sso_codes_on_code_digest", unique: true
+    t.index ["expires_at"], name: "index_sso_codes_on_expires_at"
+    t.index ["user_id"], name: "index_sso_codes_on_user_id"
+  end
+
   create_table "standard_skill_entries", id: :serial, force: :cascade do |t|
     t.integer "additional_description_id"
     t.datetime "created_at", precision: nil
@@ -1541,4 +1557,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_081500) do
   add_foreign_key "age_group_combination_entries", "competitions"
   add_foreign_key "age_group_combinations", "competitions"
   add_foreign_key "published_age_group_entries", "age_group_combinations"
+  add_foreign_key "sso_codes", "users", on_delete: :cascade
 end
