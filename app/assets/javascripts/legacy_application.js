@@ -27,7 +27,6 @@
 //= require fancybox
 //= require cocoon
 //= require jquery.are-you-sure
-//= require datetimepicker
 
 //= require attending
 //= require block_displayer
@@ -37,7 +36,6 @@
 //= require block_visible
 //= require chosen_enabler
 //= require competitors
-//= require date_picker
 //= require fancybox_enabler
 //= require flash_highlight
 //= require inline_editor
