@@ -44,4 +44,41 @@ RSpec.describe BasicAuthExceptHealthcheck do
   it "does not exempt paths that only start with /healthcheck" do
     expect(request.get("/healthcheck/extra").status).to eq(401)
   end
+
+  describe "payment callbacks" do
+    let(:routes) { Rails.application.routes.url_helpers }
+
+    it "lets PayPal notifications through without credentials" do
+      [nil, "en", "fr"].each do |locale|
+        response = request.post(routes.notification_payments_path(locale: locale))
+
+        expect(response.status).to eq(200)
+        expect(response.body).to eq("inner")
+      end
+    end
+
+    it "lets Stripe webhooks through without credentials" do
+      response = request.post(routes.webhook_endpoint_path)
+
+      expect(response.status).to eq(200)
+      expect(response.body).to eq("inner")
+    end
+
+    it "only exempts POST requests" do
+      expect(request.get("/en/payments/notification").status).to eq(401)
+      expect(request.get("/webhook/endpoint").status).to eq(401)
+    end
+
+    it "does not exempt other payment pages or similar paths" do
+      %w[
+        /en/payments
+        /en/payments/success
+        /en/payments/notification/extra
+        /en/admin/payments/notification
+        /webhook/endpoint/extra
+      ].each do |path|
+        expect(request.post(path).status).to eq(401), "expected #{path} to ask for credentials"
+      end
+    end
+  end
 end

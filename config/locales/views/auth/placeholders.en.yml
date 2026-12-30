@@ -1,0 +1,6 @@
+---
+en:
+  auth:
+    placeholders:
+      show:
+        title: Account sign-in

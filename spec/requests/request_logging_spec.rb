@@ -23,7 +23,7 @@ RSpec.describe "request logging", type: :request do
           headers: { "User-Agent" => "TestAgent/1.0", "X-Forwarded-For" => "203.0.113.7, 10.0.0.5" }
     end
 
-    entry = entries.find { |e| e["controller"] == "Devise::SessionsController" }
+    entry = entries.find { |e| e["controller"] == "Devise::CustomSessionsController" }
 
     expect(entry).to be_present
     expect(entry["ip"]).to eq("203.0.113.7")

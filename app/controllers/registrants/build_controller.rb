@@ -58,6 +58,7 @@ class Registrants::BuildController < ApplicationController
       @registrant.status = "contact_details" if ["events", "base_details"].include?(@registrant.status)
     end
     @registrant.status = 'active' if step == steps.last
+    @registrant.skip_event_validations = !saving_events?
 
     @registrant.update(registrant_params) unless (wizard_value(step) == :lodging) || (wizard_value(step) == :expenses)
     render_wizard @registrant
@@ -97,6 +98,11 @@ class Registrants::BuildController < ApplicationController
   end
 
   private
+
+  def saving_events?
+    wizard_value(step) == :add_events ||
+      registrant_params.keys.intersect?(%w[registrant_choices_attributes registrant_event_sign_ups_attributes registrant_best_times_attributes])
+  end
 
   def step_not_found
     flash[:alert] = "Step not found"

@@ -13,7 +13,6 @@
 //= require jquery_ujs
 //= require dataTables/jquery.dataTables
 //= require dataTables/jquery.dataTables.foundation
-//= require sortablejs
 //= require select2
 //= require select2_locale_fr
 //= require select2_locale_de
@@ -25,26 +24,20 @@
 //= require select2_locale_da
 //= require select2_locale_nl
 // NOTE: not available select2_locale_ja
-//= require fancybox
 //= require cocoon
 //= require jquery.are-you-sure
-//= require datetimepicker
 
 //= require attending
 //= require block_displayer
-//= require block_enabler_by_radio
-//= require block_visible
+// A $(...) callback runs at once if jQuery is already ready, so a file has to be
+// required after the files which declare what its callbacks use.
 //= require block_visible_based_on_select
+//= require block_visible
 //= require chosen_enabler
 //= require competitors
-//= require date_picker
-//= require event_choice_creation_manager
-//= require fancybox_enabler
 //= require flash_highlight
 //= require inline_editor
 //= require input_enabler
-//= require jquery.are-you-sure
-//= require jquery.placeholder
 //= require lane_assignment
 //= require lodging_adder
 //= require payments
@@ -117,6 +110,23 @@ var get_sortable_string = function() {
   return parts.join('&') + additional;
 };
 
+// Say that a new order was not saved, and put the dragged row back
+var sort_failed = function(evt, request) {
+  var list = $(evt.from);
+  var rows = list.children().not(evt.item);
+  if (evt.oldIndex < rows.length) {
+    rows.eq(evt.oldIndex).before(evt.item);
+  } else {
+    list.append(evt.item);
+  }
+
+  // a 422 response explains why, in plain text
+  var reason = request.status === 422 ? ' ' + request.responseText : '';
+  $('<div class="alert-box callout alert sortable_error" role="alert">')
+    .text('The new order was not saved.' + reason + ' Reload the page and try again.')
+    .insertBefore(list.closest('table'));
+};
+
 var set_sortable = function() {
   $('.drag_drop_sortable').each(function() {
     Sortable.create(this, {
@@ -125,12 +135,18 @@ var set_sortable = function() {
       onEnd: function(evt){
         if (evt.newIndex === evt.oldIndex) return; // order unchanged
 
+        $('.sortable_error').remove();
+        var moved = evt.item.id.match(/\d+$/);
+
         $.ajax({
           type: 'post',
-          data: get_sortable_string(),
+          data: get_sortable_string() + (moved ? '&moved_id=' + moved[0] : ''),
           dataType: 'script',
-          complete: function(request){
+          success: function(){
             flashHighlight($('.drag_drop_sortable'));
+          },
+          error: function(request){
+            sort_failed(evt, request);
           },
           url: $('.drag_drop_sortable').data('target')});
       }

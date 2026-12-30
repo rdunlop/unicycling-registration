@@ -13,13 +13,12 @@
  * (That is generally a description of the style changes, with underscores for spaces.)
  * For example base_green_blue.scss.
  * Then add this option to the list of EventConfiguration.style_names
- * NOTE: be sure to create the '_split2.css' file too, for IE9 compatibility.
+ * NOTE: also link the new .css file in app/assets/config/manifest.js.
  *
  *= require foundation_and_overrides
 
- *= require fancybox
+ *= require popup
  *= require select2
- *= require datetimepicker
  *= require dataTables/jquery.dataTables.foundation
  *= require actiontext
  *= require_self
@@ -55,12 +54,19 @@ ul.tabs {
   &.is-active > a {
     background-color: #2e7bee;
     color: #fff;
+    // cover the line under the tabs, so that the active tab runs into the card
+    margin-bottom: -1px;
+    padding-bottom: calc(0.5rem + 1px);
   }
 }
 
 .tabs-content {
-  border: none;
-  background: transparent;
+  // the top edge of this card is the line under `ul.tabs`
+  border: 1px solid #ccc;
+  border-top: none;
+  background: #fff;
+  // scroll wide tables inside the card, rather than letting them spill out of it
+  overflow-x: auto;
 }
 
 // SortableJS drag feedback (replacement for jQuery UI sortable's opacity option)

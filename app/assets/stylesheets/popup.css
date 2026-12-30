@@ -1,0 +1,40 @@
+/* The pop-up window made by popup_controller.js */
+dialog.popup {
+  width: 70vw;
+  max-width: 800px;
+  height: 70vh;
+  max-height: 600px;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+}
+
+/* only when open: any other "display" would show a closed dialog */
+dialog.popup[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+dialog.popup::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+dialog.popup .popup__close {
+  align-self: flex-end;
+  margin: 0;
+  padding: 0.25rem 0.75rem;
+  background: none;
+  border: none;
+  color: #454545;
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+dialog.popup .popup__frame {
+  flex: 1;
+  width: calc(100% - 30px);
+  margin: 0 15px 15px;
+  border: 0;
+}

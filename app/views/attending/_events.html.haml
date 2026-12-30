@@ -10,7 +10,7 @@
       .tabs-panel{ id: "tabs-#{category.id}", class: ("is-active" if index.zero?) }
         - if category.additional_info?
           .event_link
-            = link_to "#{t('.more_info')} [#{category}]", additional_information_url(category, I18n.locale), {:target => "_blank", :class=> "external_link fancybox"}
+            = link_to "#{t('.more_info')} [#{category}]", additional_information_url(category, I18n.locale), { target: "_blank", class: "external_link", data: { controller: "popup", action: "popup#open" } }
         %table.events
           - category.events.each do |event|
             - next unless event.visible?

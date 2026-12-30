@@ -1,28 +1,26 @@
-- cache [current_user] do
-  - if policy(@registrant).add_name?
-    .js--showElement{ data: { key: "update_registrant_name" } }
-  - if policy(@registrant).add_events?
-    .js--showElement{ data: { key: "update_registrant_events" } }
-  - if policy(@registrant).expenses?
-    .js--showElement{ data: { key: "create_rei" } }
-  - if policy(@registrant).payments?
-    .js--showElement{ data: { key: "manage_registrant" } }
+- if policy(@registrant).add_name?
+  .js--showElement{ data: { key: "update_registrant_name" } }
+- if policy(@registrant).add_events?
+  .js--showElement{ data: { key: "update_registrant_events" } }
+- if policy(@registrant).expenses?
+  .js--showElement{ data: { key: "create_rei" } }
+- if policy(@registrant).payments?
+  .js--showElement{ data: { key: "manage_registrant" } }
 
-- cache_i18n ['header', @registrant] do
-  .row
-    .small-12.medium-6.print-4.columns.text-left
-      %h1
-        = "##{@registrant.bib_number}"
-        = "#{@registrant.last_name}, #{@registrant.first_name}"
-        = "(incomplete)" unless @registrant.validated?
-    .small-12.medium-2.print-4.columns.text-center
-      %h2= @registrant.registrant_type.capitalize
-      .non_printable
-        = link_to t(".printable_pdf"), registrant_path(@registrant, :format => "pdf"), {:target => "_blank"}
-    .small-12.medium-4.columns.print-4.text-right
-      = render partial: "/registrants/unpaid_warnings"
-      = render partial: "/registrants/access_code"
-  %hr
+.row
+  .small-12.medium-6.print-4.columns.text-left
+    %h1
+      = "##{@registrant.bib_number}"
+      = "#{@registrant.last_name}, #{@registrant.first_name}"
+      = "(incomplete)" unless @registrant.validated?
+  .small-12.medium-2.print-4.columns.text-center
+    %h2= @registrant.registrant_type.capitalize
+    .non_printable
+      = link_to t(".printable_pdf"), registrant_path(@registrant, :format => "pdf"), {:target => "_blank"}
+  .small-12.medium-4.columns.print-4.text-right
+    = render partial: "/registrants/unpaid_warnings"
+    = render partial: "/registrants/access_code"
+%hr
 .row.full_page{ class: "show_#{@registrant.registrant_type}_elements" }
   .small-12.medium-6.large-4.columns.print-4
     // this partial includes conditional-display logic..do not cache it
@@ -50,14 +48,13 @@
 
   // contains caching
   = render partial: "/registrants/registrant_songs"
-  - cache_i18n ['standard_and_waiver', @registrant, Result] do
-    - if @registrant.has_standard_skill?
-      %hr.non_printable
-      .edit_link_block
-        = link_to "Manage Standard Skill Routine for #{@registrant}", registrant_standard_skill_routines_path(@registrant), :method => :post, class: "button"
-    = render :partial => "/registrants/waiver"
+  - if @registrant.has_standard_skill?
     %hr.non_printable
-    .non_printable
-      = link_to t(".done"), user_registrants_path(current_user), {:class => "registration_button"}
-      - if Result.any? && policy(@registrant).results?
-        = link_to "Results", results_registrant_path(@registrant), class: "button primary alert"
+    .edit_link_block
+      = link_to "Manage Standard Skill Routine for #{@registrant}", registrant_standard_skill_routines_path(@registrant), :method => :post, class: "button"
+  = render :partial => "/registrants/waiver"
+  %hr.non_printable
+  .non_printable
+    = link_to t(".done"), user_registrants_path(current_user), {:class => "registration_button"}
+    - if Result.any? && policy(@registrant).results?
+      = link_to "Results", results_registrant_path(@registrant), class: "button primary alert"

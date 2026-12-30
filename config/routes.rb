@@ -18,6 +18,21 @@ Rails.application.routes.draw do
   post "/webhook/endpoint", to: "stripe_webhooks#create"
 
   scope "(:locale)", locale: /en|fr|de|hu|es|ja|ko|it|da|nl/ do
+    # Pages of the central login host. See Auth::BaseController
+    constraints(LoginHostConstraint.new) do
+      get "sso", to: "auth/placeholders#show", as: :auth_placeholder
+      get "sso/authorize", to: "auth/sso_requests#show"
+      get "sso/continue", to: "auth/sso_requests#continue"
+      get "conventions", to: "auth/conventions#index"
+      get "welcome/confirm", to: "auth/registration_confirmations#show"
+    end
+
+    # A convention's side of signing in on the login host
+    constraints(ConventionHostConstraint.new) do
+      get "sso/start", to: "sso/sessions#new"
+      get "sso/callback", to: "sso/sessions#callback"
+    end
+
     resources :registrant_group_types, only: [:index] do
       shallow do
         resources :registrant_groups do
@@ -538,7 +553,12 @@ Rails.application.routes.draw do
       end
     end
 
-    devise_for :users, controllers: { registrations: "devise/custom_registrations", passwords: "devise/custom_passwords" }
+    devise_for :users, controllers: {
+      sessions: "devise/custom_sessions",
+      registrations: "devise/custom_registrations",
+      passwords: "devise/custom_passwords",
+      confirmations: "devise/custom_confirmations"
+    }
 
     resources :users, only: [] do
       resources :registrants, only: [:index]

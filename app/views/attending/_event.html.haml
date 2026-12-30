@@ -10,7 +10,7 @@
         %span.label{ title: t(".paid_for_tooltip") }
           = t(".paid_for")
       - else
-        = resu.input :signed_up, :class => "primary_checkbox", label: event.to_s
+        = resu.input :signed_up, label: event.to_s, input_html: { class: "primary_checkbox" }
 
     - if !(event.event_categories.size == 1)
       %td.event_choice

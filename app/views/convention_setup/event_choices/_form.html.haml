@@ -1,4 +1,4 @@
-= simple_form_for([:convention_setup, @event, @event_choice], html: { class: "js--eventChoiceForm" } ) do |f|
+= simple_form_for([:convention_setup, @event, @event_choice]) do |f|
   = render partial: "shared/error_messages", object: @event_choice
 
   = f.input :cell_type, collection: EventChoice.cell_types

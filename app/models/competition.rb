@@ -158,6 +158,7 @@ class Competition < ApplicationRecord
   validates :rule_for_ineligible_competitors, presence: true, comparison: { greater_than_or_equal_to: 0, less_than_or_equal_to: 100 }
 
   after_commit :update_age_group_if_necessary, on: %i[create update]
+  after_update :touch_competitors, if: :saved_change_to_scoring_class?
 
   # Which columns do we expect to be presented during data-entry?
   # Not yet fully tested/working, see ImportResult:104
@@ -190,14 +191,6 @@ class Competition < ApplicationRecord
 
   def unlocked?
     !locked?
-  end
-
-  # Caching-related functions
-
-  # Call this when an update occurs to competition which may affect competitors
-  def touch_competitors
-    touch
-    competitors.map(&:touch)
   end
 
   # Other functions
@@ -572,6 +565,12 @@ class Competition < ApplicationRecord
     if scoring_helper&.requires_age_groups && age_group_type.nil?
       errors.add(:age_group_type_id, "Must specify an age group when using #{scoring_class} scoring class")
     end
+  end
+
+  # Competitors cache answers (has_result?, result, dq, ...) which depend on the
+  # scoring class, under keys which include their updated_at
+  def touch_competitors
+    competitors.touch_all
   end
 
   def update_age_group_if_necessary
