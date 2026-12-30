@@ -2,6 +2,7 @@
 fr:
   user_conventions:
     destroy:
+      failed: Impossible de vous retirer de cette convention. Veuillez réessayer.
       refused: 'Vous ne pouvez pas quitter cette convention, car vous avez : %{reasons}.'
       success: Vous avez quitté la convention.
     leave:

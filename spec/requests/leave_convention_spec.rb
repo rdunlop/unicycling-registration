@@ -42,6 +42,21 @@ RSpec.describe "Leaving a convention", type: :request do
     expect(response).to redirect_to(new_user_session_path(locale: :en))
   end
 
+  it "keeps the user signed in when the record can't be removed" do
+    allow_any_instance_of(UserConvention).to receive(:destroy).and_return(false)
+
+    expect do
+      delete user_convention_path(locale: :en)
+    end.not_to change(UserConvention, :count)
+
+    expect(response).to redirect_to(edit_user_registration_path(locale: :en))
+    expect(flash[:alert]).to eq("You could not be removed from this convention. Please try again.")
+    expect(flash[:notice]).not_to eq("You have left the convention.")
+
+    get edit_user_registration_path(locale: :en)
+    expect(response).to be_successful
+  end
+
   shared_examples "a refusal" do |reason|
     it "keeps the user in the convention and says why" do
       expect do

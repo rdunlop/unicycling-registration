@@ -2,6 +2,7 @@
 en:
   user_conventions:
     destroy:
+      failed: You could not be removed from this convention. Please try again.
       refused: 'You cannot leave this convention, because you have: %{reasons}.'
       success: You have left the convention.
     leave:
