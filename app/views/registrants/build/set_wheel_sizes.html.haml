@@ -15,7 +15,7 @@
 - if Event.where(accepts_wheel_size_override: true).any?
   %fieldset.data_block
     %legend Non-Track Wheel Sizes
-    = link_to "Set Other Wheel Sizes", registrant_competition_wheel_sizes_path(@registrant), class: "fancybox"
+    = link_to "Set Other Wheel Sizes", registrant_competition_wheel_sizes_path(@registrant), data: { controller: "popup", action: "popup#open" }
 
 %fieldset.data_block
   %legend Track Racing Wheel Size

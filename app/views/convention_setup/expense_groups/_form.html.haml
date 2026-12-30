@@ -1,8 +1,8 @@
 = simple_form_for(@expense_group) do |f|
   = render partial: "/shared/error_messages", object: @expense_group
   = f.input :group_name
-  = f.input :info_url, input_html: { class: "js--fancyboxUrl" }
-  = link_to 'Test this URL', '#', class: "fancybox js--dynamicFancybox"
+  = f.input :info_url
+  = link_to 'Test this URL', '#', data: { controller: "popup", action: "popup#open", popup_field_value: "expense_group_info_url" }
   = f.input :info_page_id, collection: Page.ordinary
 
   %h3= t(".competitor_auto_assign")
