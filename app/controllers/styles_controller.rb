@@ -16,7 +16,9 @@ class StylesController < ApplicationController
 
   # Receives whatever the examples send, and answers without doing anything
   def demo
-    if request.format.js?
+    if params[:fail_save]
+      render plain: "This is an example of a failed save.", status: :unprocessable_content
+    elsif request.format.js?
       render :demo
     elsif request.xhr?
       head :ok

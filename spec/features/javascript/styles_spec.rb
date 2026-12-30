@@ -46,4 +46,36 @@ describe 'The styles page', :js do
 
     expect(find('#end_datetime').value).to eq('2015/05/12 14:00')
   end
+
+  it 'shows what a failed drag to re-order looks like' do
+    check 'fail_save'
+    first_row = find('tr#styles_entry_1')
+    last_row = find('tr#styles_entry_3')
+    first_row.drag_to(last_row, x: 10, y: last_row.evaluate_script('this.offsetHeight') - 2, offset: :top)
+
+    expect(page).to have_css('.sortable_error', text: 'The new order was not saved. This is an example of a failed save.')
+    expect(page).to have_css('tr:first-child#styles_entry_1')
+  end
+
+  it 'shows the blocks which match the select box' do
+    longest_or_shortest = 'Shown for Shortest Time and Longest Time.'
+    multi_lap = 'Shown for Timed Multi-Lap.'
+
+    within('#show-on-select') do
+      expect(page).to have_text(longest_or_shortest)
+      expect(page).to have_text(multi_lap)
+
+      select 'Longest Time', from: 'styles_scoring_class'
+      expect(page).to have_text(longest_or_shortest)
+      expect(page).to have_no_text(multi_lap)
+
+      select 'Timed Multi-Lap', from: 'styles_scoring_class'
+      expect(page).to have_text(multi_lap)
+      expect(page).to have_no_text(longest_or_shortest)
+
+      select '', from: 'styles_scoring_class'
+      expect(page).to have_text(longest_or_shortest)
+      expect(page).to have_text(multi_lap)
+    end
+  end
 end

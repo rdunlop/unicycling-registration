@@ -1,8 +1,10 @@
 ActionMailer::Base.default from: proc { from_address }
 
 def from_address
-  name = EventConfiguration.singleton.short_name
-  "#{name} <#{Rails.configuration.mail_full_email}>"
+  # The name is free text. Line breaks must be removed, and characters such as
+  # "@" or "," must be quoted, or the address cannot be parsed.
+  name = EventConfiguration.singleton.short_name.to_s.gsub(/[[:cntrl:]]/, " ").squish
+  ActionMailer::Base.email_address_with_name(Rails.configuration.mail_full_email, name)
 end
 
 ActionMailer::Base.default_url_options[:host] = Rails.configuration.domain

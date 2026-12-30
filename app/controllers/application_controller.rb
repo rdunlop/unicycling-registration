@@ -1,5 +1,6 @@
 class ApplicationController < ActionController::Base
   include ApplicationHelper
+  include AuthHostHelper
   include EventsHelper
   include Pundit::Authorization
 

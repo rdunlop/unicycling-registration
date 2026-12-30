@@ -16,7 +16,7 @@ class UserConvention < ApplicationRecord
   VOLUNTEER_ROLES = %i[director data_entry_volunteer race_official data_recording_volunteer track_data_importer].freeze
 
   validates :user, presence: true
-  validates :subdomain, presence: true
+  validates :subdomain, presence: true, uniqueness: { scope: :user_id }
 
   belongs_to :user
 

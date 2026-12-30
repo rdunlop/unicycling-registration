@@ -132,6 +132,85 @@ describe HeatsController do
     end
   end
 
+  describe "POST sort" do
+    let(:age_group_entry) { FactoryBot.create(:age_group_entry, age_group_type: @competition.age_group_type) }
+    let!(:rows) { [assignment(1, 1), assignment(1, 2), assignment(2, 1), assignment(2, 2)] }
+
+    def assignment(heat, lane, competition: @competition, age_group: age_group_entry)
+      competitor = FactoryBot.create(:event_competitor, competition: competition)
+      competitor.update_column(:age_group_entry_id, age_group.id)
+      FactoryBot.create(:lane_assignment, competition: competition, competitor: competitor, heat: heat, lane: lane)
+    end
+
+    def sort(order, **options)
+      post :sort, params: { competition_id: @competition.id, age_group_id: age_group_entry.to_age_group_param, age_group_entry: order.map(&:id), **options }, format: :js
+    end
+
+    def positions
+      rows.map { |row| [row.reload.heat, row.lane] }
+    end
+
+    it "gives the rows, in their new order, the existing heats and lanes" do
+      a, b, c, d = rows
+      sort([d, a, b, c])
+
+      expect(response).to be_successful
+      expect(positions).to eq([[1, 2], [2, 1], [2, 2], [1, 1]])
+    end
+
+    describe "with move_lane" do
+      it "puts a row moved down to another heat after the row above it" do
+        a, b, c, d = rows
+        sort([b, c, a, d], move_lane: "1", moved_id: a.id)
+
+        expect(response).to be_successful
+        expect(positions).to eq([[2, 2], [1, 2], [2, 1], [2, 3]])
+      end
+
+      it "puts a row moved up to another heat before the row below it" do
+        a, b, c, d = rows
+        sort([a, d, b, c], move_lane: "1", moved_id: d.id)
+
+        expect(response).to be_successful
+        expect(positions).to eq([[1, 1], [1, 3], [2, 1], [1, 2]])
+      end
+
+      it "moves a row to the top, shifting only as far as the next free lane" do
+        a, b, c, d = rows
+        b.update_column(:lane, 3)
+        sort([b, a, c, d], move_lane: "1", moved_id: b.id)
+
+        expect(response).to be_successful
+        expect(positions).to eq([[1, 2], [1, 1], [2, 1], [2, 2]])
+      end
+
+      it "saves nothing if the moved row is not named" do
+        a, b, c, d = rows
+
+        expect { sort([b, a, c, d], move_lane: "1") }.not_to(change { positions })
+        expect(response).to have_http_status(:unprocessable_content)
+      end
+
+      it "saves nothing if a lane it needs is used by another age group" do
+        other_age_group = FactoryBot.create(:age_group_entry, age_group_type: @competition.age_group_type, start_age: 101, end_age: 110)
+        assignment(1, 3, age_group: other_age_group)
+        a, b, c, d = rows
+
+        expect { sort([b, a, c, d], move_lane: "1", moved_id: a.id) }.not_to(change { positions })
+        expect(response).to have_http_status(:unprocessable_content)
+        expect(response.body).to include("already taken")
+      end
+    end
+
+    it "does not change the lanes of another competition" do
+      other = assignment(1, 1, competition: FactoryBot.create(:timed_competition))
+      a = rows.first
+
+      expect { sort([other, a]) }.not_to(change { [positions, other.reload.heat, other.lane] })
+      expect(response).to have_http_status(:unprocessable_content)
+    end
+  end
+
   describe "#destroy_all" do
     before { FactoryBot.create(:lane_assignment, competitor: @competitor, competition: @competition) }
 

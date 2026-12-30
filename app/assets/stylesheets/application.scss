@@ -13,7 +13,7 @@
  * (That is generally a description of the style changes, with underscores for spaces.)
  * For example base_green_blue.scss.
  * Then add this option to the list of EventConfiguration.style_names
- * NOTE: be sure to create the '_split2.css' file too, for IE9 compatibility.
+ * NOTE: also link the new .css file in app/assets/config/manifest.js.
  *
  *= require foundation_and_overrides
 
