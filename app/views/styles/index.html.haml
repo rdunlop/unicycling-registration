@@ -197,12 +197,12 @@ Registrant Expense Items
   = date_select :start_date, Date.current
 
 .field
-  %label{ for: 'end_date' } DatePicker Date chooser
-  %input{ type: "text", class: 'datepicker', value: "2015/05/20", id: 'end_date' }
+  %label{ for: 'end_date' } Date field
+  %input{ type: "date", value: "2015-05-20", id: 'end_date' }
 
 .field
-  %label{ for: 'end_datetime' } DateTimePicker Date chooser
-  %input{ type: "text", class: 'datetimepicker', value: "2015/05/20 11:30", id: 'end_datetime' }
+  %label{ for: 'end_datetime' } Date and time field
+  %input{ type: "datetime-local", value: "2015-05-20T11:30", id: 'end_datetime' }
 
 %h2.style_head{ id: "old-forms" } Forms (old-style markup)
 

@@ -26,7 +26,6 @@
 // NOTE: not available select2_locale_ja
 //= require cocoon
 //= require jquery.are-you-sure
-//= require datetimepicker
 
 //= require attending
 //= require block_displayer
@@ -36,7 +35,6 @@
 //= require block_visible
 //= require chosen_enabler
 //= require competitors
-//= require date_picker
 //= require flash_highlight
 //= require inline_editor
 //= require input_enabler
