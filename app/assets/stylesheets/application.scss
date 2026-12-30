@@ -54,12 +54,19 @@ ul.tabs {
   &.is-active > a {
     background-color: #2e7bee;
     color: #fff;
+    // cover the line under the tabs, so that the active tab runs into the card
+    margin-bottom: -1px;
+    padding-bottom: calc(0.5rem + 1px);
   }
 }
 
 .tabs-content {
-  border: none;
-  background: transparent;
+  // the top edge of this card is the line under `ul.tabs`
+  border: 1px solid #ccc;
+  border-top: none;
+  background: #fff;
+  // scroll wide tables inside the card, rather than letting them spill out of it
+  overflow-x: auto;
 }
 
 // SortableJS drag feedback (replacement for jQuery UI sortable's opacity option)
