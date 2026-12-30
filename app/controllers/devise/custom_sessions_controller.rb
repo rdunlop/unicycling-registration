@@ -21,7 +21,24 @@ class Devise::CustomSessionsController < Devise::SessionsController
     end
   end
 
+  # Signing out on a convention also signs out on the login host, which has
+  # its own session and remember-me cookie
+  def destroy
+    if convention_with_login_host? && current_user && @tenant && verified_request?
+      @sign_out_request = Sso::SignOutRequest.sign(tenant: @tenant, user: current_user)
+    end
+
+    super
+  end
+
   protected
+
+  def respond_to_on_destroy(**options)
+    return super unless @sign_out_request
+
+    redirect_to "#{auth_base_url}#{sso_sign_out_path(request: @sign_out_request)}",
+                status: Devise.responder.redirect_status, allow_other_host: true
+  end
 
   # Keep using Devise's own messages
   def translation_scope

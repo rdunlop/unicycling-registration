@@ -1,0 +1,6 @@
+---
+en:
+  auth:
+    sign_outs:
+      show:
+        title: You are still signed in as %{email}

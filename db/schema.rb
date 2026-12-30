@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_170000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -1245,9 +1245,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_090000) do
     t.datetime "used_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "sso_login_id"
     t.index ["code_digest"], name: "index_sso_codes_on_code_digest", unique: true
     t.index ["expires_at"], name: "index_sso_codes_on_expires_at"
+    t.index ["sso_login_id"], name: "index_sso_codes_on_sso_login_id"
     t.index ["user_id"], name: "index_sso_codes_on_user_id"
+  end
+
+  create_table "sso_logins", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "token_digest", null: false
+    t.datetime "created_at", null: false
+    t.datetime "ended_at"
+    t.index ["created_at"], name: "index_sso_logins_on_created_at"
+    t.index ["token_digest"], name: "index_sso_logins_on_token_digest", unique: true
+    t.index ["user_id"], name: "index_sso_logins_on_user_id"
   end
 
   create_table "standard_skill_entries", id: :serial, force: :cascade do |t|
@@ -1557,5 +1569,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_090000) do
   add_foreign_key "age_group_combination_entries", "competitions"
   add_foreign_key "age_group_combinations", "competitions"
   add_foreign_key "published_age_group_entries", "age_group_combinations"
+  add_foreign_key "sso_codes", "sso_logins", on_delete: :cascade
   add_foreign_key "sso_codes", "users", on_delete: :cascade
+  add_foreign_key "sso_logins", "users", on_delete: :cascade
 end

@@ -29,6 +29,8 @@ module Sso
       session.delete(:sso_state)
       # Warden renews the session id here, which protects against session fixation
       sign_in(:user, result.user)
+      # So that signing out elsewhere ends this session too
+      Sso::LoginSession.record(result.sso_login, warden)
       join_convention(result.user, @tenant.subdomain)
 
       redirect_to Sso::ReturnPath.localized(result.return_path, result.locale)

@@ -40,6 +40,11 @@ class User < ApplicationRecord
 
   devise :confirmable
 
+  # With the login host, signing out forgets only the browser which signed out
+  def self.expire_all_remember_me_on_sign_out
+    Rails.configuration.auth_subdomain.blank?
+  end
+
   default_scope { order(:email) }
 
   has_paper_trail meta: { user_id: :id }
