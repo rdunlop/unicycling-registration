@@ -134,7 +134,7 @@ en:
     options:
       event_configuration:
         waiver:
-          none: "No Wavier"
+          none: "No Waiver"
           online: "Online Waiver"
           print: "Print Waiver"
 
