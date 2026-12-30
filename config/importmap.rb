@@ -17,6 +17,6 @@ pin "@rails/activestorage", to: "activestorage.esm.js", preload: true
 # builds which set no globals. To upgrade one, copy the new build from npm and
 # change the file name and the version here.
 # Foundation's styles still come from foundation-rails, so keep it on the same version.
-pin "jquery", to: "jquery-1.12.4.min.js" # @1.12.4
+pin "jquery", to: "jquery-3.7.1.min.js" # @3.7.1
 pin "foundation-sites", to: "foundation-sites-6.6.2.min.js" # @6.6.2
 pin "sortablejs", to: "sortablejs-1.15.6.min.js" # @1.15.6
