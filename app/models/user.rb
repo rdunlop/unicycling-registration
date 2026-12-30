@@ -70,7 +70,13 @@ class User < ApplicationRecord
   # Cause devise mail to be sent asynchronously
   # https://github.com/plataformatec/devise#activejob-integration
   def send_devise_notification(notification, *args)
-    devise_mailer.send(notification, self, *args).deliver_later
+    mailer = devise_mailer
+    if Rails.configuration.auth_subdomain.present?
+      # The links go to the login host, and carry the convention: see LoginHostMailerUrls
+      convention = Sso::Current.tenant || Tenant.find_by(subdomain: Apartment::Tenant.current)
+      mailer = mailer.with(login_host: true, convention_id: convention&.id)
+    end
+    mailer.public_send(notification, self, *args).deliver_later
   end
 
   # get all users who have registrants with unpaid fees
@@ -184,10 +190,22 @@ class User < ApplicationRecord
   def valid_password?(password)
     return true if super(password)
 
-    user_conventions.where(subdomain: Apartment::Tenant.current).any? do |user_convention|
-      password_match = Devise::Encryptor.compare(self.class, user_convention.legacy_encrypted_password, password)
-      Notifications.old_password_used(self, Apartment::Tenant.current).deliver_later if password_match
-      false # Always Disallow using older passwords
+    old = legacy_password_conventions.find do |user_convention|
+      Devise::Encryptor.compare(self.class, user_convention.legacy_encrypted_password, password)
     end
+    Notifications.old_password_used(self, old.subdomain).deliver_later if old
+    false # Always Disallow using older passwords
+  end
+
+  private
+
+  # On the login host: those of the convention which sent the user, or else all of them
+  def legacy_password_conventions
+    subdomain = Apartment::Tenant.current
+    if subdomain == "public" && Rails.configuration.auth_subdomain.present?
+      subdomain = Sso::Current.tenant&.subdomain
+      return user_conventions unless subdomain
+    end
+    user_conventions.where(subdomain: subdomain)
   end
 end

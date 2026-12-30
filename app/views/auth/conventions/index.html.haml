@@ -1,0 +1,10 @@
+#my_conventions
+  %h1= t(".title")
+  - if @tenants.any?
+    %ul
+      - @tenants.each do |tenant|
+        -# Through the convention's sign-in, so that they arrive signed in
+        %li= link_to convention_name(tenant), "#{tenant.base_url}#{sso_start_path(return_path: '/')}"
+  - else
+    %p= t(".empty")
+  = link_to t("auth.conventions.index.account"), edit_user_registration_path

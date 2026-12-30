@@ -1,0 +1,7 @@
+en:
+  auth:
+    conventions:
+      index:
+        title: "My conventions"
+        empty: "You haven't joined any conventions yet. Use the link your convention's organisers gave you."
+        account: "Account settings"

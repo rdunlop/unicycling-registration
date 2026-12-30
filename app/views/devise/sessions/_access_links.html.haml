@@ -1,0 +1,8 @@
+- if allow_reg_modifications?
+  %br
+  = link_to t("devise.sessions.new.use_access_code"), code_permissions_path, class: "access_code_link"
+  %br
+- if User.with_role(:data_entry_volunteer).any?
+  %br
+  = link_to t("devise.sessions.new.volunteer"), volunteer_permissions_path, class: "access_code_link"
+  %br

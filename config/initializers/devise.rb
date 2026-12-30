@@ -3,6 +3,8 @@
 Rails.application.config.to_prepare do
   Devise::Mailer.class_eval do
     include SubdomainHelper
+    # After SubdomainHelper, whose default_url_options it overrides
+    include LoginHostMailerUrls
   end
 end
 
