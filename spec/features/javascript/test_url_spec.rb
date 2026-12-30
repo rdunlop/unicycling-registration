@@ -11,19 +11,28 @@ describe 'The "Test this URL" link', :js do
 
   shared_examples 'a link to the typed address' do |field|
     it 'opens the typed address on the first click' do
-      wait_for_page_scripts
+      wait_for_controller('popup')
       fill_in field, with: address
       click_link 'Test this URL'
 
-      expect(page).to have_css("iframe.fancybox-iframe[src='#{address}']")
+      expect(page).to have_css("dialog.popup[open] iframe[src$='#{address}']")
     end
 
     it 'opens nothing while the box is empty' do
-      wait_for_page_scripts
+      wait_for_controller('popup')
       fill_in field, with: ''
       click_link 'Test this URL'
 
-      expect(page).not_to have_css('.fancybox-wrap')
+      expect(page).not_to have_css('dialog')
+    end
+
+    it 'does not run a javascript: address' do
+      wait_for_controller('popup')
+      fill_in field, with: 'javascript:parent.document.title="it ran"'
+      click_link 'Test this URL'
+
+      expect(page).not_to have_css('dialog')
+      expect(page.title).not_to eq('it ran')
     end
   end
 

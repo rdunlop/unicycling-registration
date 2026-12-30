@@ -15,6 +15,13 @@ module JavascriptHelpers
       sleep 0.05 until page.evaluate_script('document.readyState === "complete" && !!window.jQuery && jQuery.isReady')
     end
   end
+
+  # Stimulus loads each controller separately, after the page's other scripts
+  def wait_for_controller(identifier)
+    Timeout.timeout(15) do
+      sleep 0.05 until page.evaluate_script("!!window.Stimulus && Stimulus.controllers.some(c => c.identifier === '#{identifier}')")
+    end
+  end
 end
 
 RSpec.configure do |config|

@@ -17,7 +17,7 @@ describe 'The shared JavaScript libraries', :js do
   end
 
   it 'are the pinned versions' do
-    expect(page).to have_css('#jquery_version', text: '1.12.4', exact_text: true)
+    expect(page).to have_css('#jquery_version', text: '3.7.1', exact_text: true)
     expect(page).to have_css('#foundation_version', text: '6.6.2', exact_text: true)
     expect(page).to have_css('#sortable_version', text: '1.15.6', exact_text: true)
   end

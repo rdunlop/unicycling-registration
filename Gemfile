@@ -32,7 +32,6 @@ gem 'breadcrumbs_on_rails'
 gem 'cocoon' # for nested forms
 gem 'countries'
 gem 'country_select'
-gem 'fancybox2-rails', github: 'sureswiftcapital/fancybox2-rails', branch: "rails6" # for rails 6 support
 gem 'foundation-rails'
 gem "haml-rails"
 gem 'importmap-rails'

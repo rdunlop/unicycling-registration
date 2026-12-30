@@ -1,9 +1,9 @@
-= render layout: "styles/example", locals: { id: "popups", title: "Pop-up windows", script: "fancybox_enabler.js (fancybox)", used_on: "My Registrants, \"What's the difference?\" (/users/:id/registrants)" } do
-  %p= link_to "What's the difference?", popup_styles_path, class: "fancybox"
-  %p= link_to "More info", popup_styles_path, target: "_blank", class: "external_link fancybox"
+= render layout: "styles/example", locals: { id: "popups", title: "Pop-up windows", script: "popup_controller.js (Stimulus, <dialog>)", used_on: "My Registrants, \"What's the difference?\" (/users/:id/registrants)" } do
+  %p= link_to "What's the difference?", popup_styles_path, data: { controller: "popup", action: "popup#open" }
+  %p= link_to "More info", popup_styles_path, target: "_blank", class: "external_link", data: { controller: "popup", action: "popup#open" }
 
-= render layout: "styles/example", locals: { id: "popup-test-url", title: "Pop-up of the address typed in a box", script: "fancybox_enabler.js", used_on: "Convention Setup, a category's edit page" } do
+= render layout: "styles/example", locals: { id: "popup-test-url", title: "Pop-up of the address typed in a box", script: "popup_controller.js", used_on: "Convention Setup, a category's edit page" } do
   .field
     = label_tag :styles_info_url, "Info URL"
-    = text_field_tag :styles_info_url, popup_styles_path, class: "js--fancyboxUrl"
-    = link_to "Test this URL", "#", class: "fancybox js--dynamicFancybox"
+    = text_field_tag :styles_info_url, popup_styles_path
+    = link_to "Test this URL", "#", data: { controller: "popup", action: "popup#open", popup_field_value: "styles_info_url" }

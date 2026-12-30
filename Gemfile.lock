@@ -15,14 +15,6 @@ GIT
       sassc
       sprockets-rails (~> 3.4)
 
-GIT
-  remote: https://github.com/sureswiftcapital/fancybox2-rails.git
-  revision: 785561ee26a8c3f5dfd50a0c2050011dcf959aa5
-  branch: rails6
-  specs:
-    fancybox2-rails (0.2.8)
-      railties (>= 3.1.0)
-
 GEM
   remote: https://rubygems.org/
   specs:
@@ -707,7 +699,6 @@ DEPENDENCIES
   down
   factory_bot_rails
   faker
-  fancybox2-rails!
   foreman
   foundation-rails
   gaffe
