@@ -1,0 +1,6 @@
+= render "devise/sessions/access_links"
+
+%h2= t("devise.sessions.new.action")
+= link_to t("devise.sessions.new.action"), sso_start_path, class: "button focus_button", id: "sign_in_on_login_host"
+%br
+= render "devise/shared/links"

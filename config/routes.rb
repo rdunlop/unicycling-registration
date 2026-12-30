@@ -22,6 +22,9 @@ Rails.application.routes.draw do
     constraints(LoginHostConstraint.new) do
       get "sso", to: "auth/placeholders#show", as: :auth_placeholder
       get "sso/authorize", to: "auth/sso_requests#show"
+      get "sso/continue", to: "auth/sso_requests#continue"
+      get "conventions", to: "auth/conventions#index"
+      get "welcome/confirm", to: "auth/registration_confirmations#show"
     end
 
     # A convention's side of signing in on the login host
@@ -549,7 +552,12 @@ Rails.application.routes.draw do
       end
     end
 
-    devise_for :users, controllers: { registrations: "devise/custom_registrations", passwords: "devise/custom_passwords" }
+    devise_for :users, controllers: {
+      sessions: "devise/custom_sessions",
+      registrations: "devise/custom_registrations",
+      passwords: "devise/custom_passwords",
+      confirmations: "devise/custom_confirmations"
+    }
 
     resources :users, only: [] do
       resources :registrants, only: [:index]
