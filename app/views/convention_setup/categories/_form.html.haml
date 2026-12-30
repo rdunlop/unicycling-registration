@@ -1,7 +1,7 @@
 = simple_form_for([:convention_setup, @category]) do |f|
   = f.input :name
-  = f.input :info_url, input_html: { class: "js--fancyboxUrl" }
-  = link_to 'Test this URL', '#', class: "fancybox js--dynamicFancybox"
+  = f.input :info_url
+  = link_to 'Test this URL', '#', data: { controller: "popup", action: "popup#open", popup_field_value: "category_info_url" }
   = f.input :info_page_id, collection: Page.ordinary
   %br
   = f.button :submit
