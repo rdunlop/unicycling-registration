@@ -42,16 +42,33 @@
       .small-12.columns
         = f.button :submit, t(".action"), :class => "focus_button"
 
-- if resource.roles.any?
-  %h3= t(".current_permissions")
-  %ul
-    - resource.roles.each do |role|
-      %li= role
+- if login_host?
+  - if context_tenant
+    - roles = convention_roles(resource, context_tenant)
+    - if roles.any?
+      %h3= t(".current_permissions")
+      %ul
+        - roles.each do |role|
+          %li= role
+      %br
+
+    = link_to t(".upgrade_to_admin_action"), "#{context_tenant.base_url}#{new_admin_upgrade_path}", class: "secondary button small"
+    %br
+
+    = link_to t("auth.context.back", convention: convention_name(context_tenant)), convention_url(context_tenant)
+    %br
+  = link_to t("auth.conventions.index.title"), conventions_path
+- else
+  - if resource.roles.any?
+    %h3= t(".current_permissions")
+    %ul
+      - resource.roles.each do |role|
+        %li= role
+    %br
+
+  = render "user_conventions/leave", user: resource
+
+  = link_to t(".upgrade_to_admin_action"), new_admin_upgrade_path, class: "secondary button small"
   %br
 
-= render "user_conventions/leave", user: resource
-
-= link_to t(".upgrade_to_admin_action"), new_admin_upgrade_path, class: "secondary button small"
-%br
-
-= link_to t("back"), :back
+  = link_to t("back"), :back

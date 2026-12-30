@@ -1,0 +1,5 @@
+- if context_tenant
+  - name = convention_name(context_tenant)
+  #sso_context
+    = link_to t("auth.context.back", convention: name), convention_url(context_tenant)
+    %p= t("auth.context.#{heading}", convention: name)

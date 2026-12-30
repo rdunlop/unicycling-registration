@@ -11,7 +11,7 @@
           = render "convention_setup/lodging_room_types/lodging_room_option_fields", f: member_f
     = link_to_add_association "add new room option", f, :lodging_room_options, partial: "convention_setup/lodging_room_types/lodging_room_option_fields", data: { association_insertion_node: "#lodging_room_options", association_insertion_method: "append" }, class: "button secondary"
 
-= render layout: "styles/example", locals: { id: "nested-dates", title: "Added row with the next date filled in", script: "lodging_adder.js and date_picker.js (on cocoon's insert event)", used_on: "Convention Setup, a lodging room option's edit page" } do
+= render layout: "styles/example", locals: { id: "nested-dates", title: "Added row with the next date filled in", script: "lodging_adder.js (on cocoon's insert event)", used_on: "Convention Setup, a lodging room option's edit page" } do
   = simple_form_for(LodgingRoomOption.new, as: :styles_room_option, url: demo_styles_path, html: { class: "no_dirty_check" }) do |f|
     %table
       %thead

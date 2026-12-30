@@ -15,26 +15,6 @@ GIT
       sassc
       sprockets-rails (~> 3.4)
 
-GIT
-  remote: https://github.com/sureswiftcapital/fancybox2-rails.git
-  revision: 785561ee26a8c3f5dfd50a0c2050011dcf959aa5
-  branch: rails6
-  specs:
-    fancybox2-rails (0.2.8)
-      railties (>= 3.1.0)
-
-GEM
-  remote: https://rails-assets.org/
-  specs:
-    rails-assets-datetimepicker (2.5.20)
-      rails-assets-jquery (>= 1.7.2)
-      rails-assets-jquery-mousewheel (>= 3.1.13)
-      rails-assets-php-date-formatter (>= 1.3.3)
-    rails-assets-jquery (3.7.1)
-    rails-assets-jquery-mousewheel (3.1.13)
-      rails-assets-jquery (>= 1.2.2)
-    rails-assets-php-date-formatter (1.3.5)
-
 GEM
   remote: https://rubygems.org/
   specs:
@@ -719,7 +699,6 @@ DEPENDENCIES
   down
   factory_bot_rails
   faker
-  fancybox2-rails!
   foreman
   foundation-rails
   gaffe
@@ -746,7 +725,6 @@ DEPENDENCIES
   pundit
   rack-attack (~> 6.8.0)
   rails (~> 8.1.3)
-  rails-assets-datetimepicker (= 2.5.20)!
   rails-i18n
   rake
   recaptcha

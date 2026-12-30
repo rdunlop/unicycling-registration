@@ -44,14 +44,14 @@
     = simple_form_for(LodgingForm.new, url: registrant_lodgings_path(@registrant)) do |f|
       - min_max_dates = {}
       - if LodgingDay.any?
-        - min_max_dates[:min_date] = LodgingDay.ordered.first.date_offered.strftime("%Y/%m/%d")
-        - min_max_dates[:max_date] = (LodgingDay.ordered.last.date_offered + 1.day).strftime("%Y/%m/%d")
+        - min_max_dates[:min] = LodgingDay.ordered.first.date_offered
+        - min_max_dates[:max] = LodgingDay.ordered.last.date_offered + 1.day
       .row
         .small-12.medium-4.columns
           = f.input :lodging_room_option_id, collection: Lodging.active.ordered.all, as: :grouped_select, group_method: :ordered_lodging_room_options
         .small-12.medium-4.columns
-          = f.input :check_in_day, input_html: { class: "datepicker", data: min_max_dates }
+          = f.input :check_in_day, input_html: { type: "date" }.merge(min_max_dates)
         .small-12.medium-4.columns
-          = f.input :check_out_day, input_html: { class: "datepicker", data: min_max_dates }
+          = f.input :check_out_day, input_html: { type: "date" }.merge(min_max_dates)
       .row
         = f.submit "Add Lodging", class: "button"

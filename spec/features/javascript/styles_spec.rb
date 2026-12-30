@@ -28,23 +28,34 @@ describe 'The styles page', :js do
     expect(find('#the_select', visible: :all).value).to eq('Option 3')
   end
 
-  it 'has a working date picker' do
-    find('#end_date').click
-    within('.xdsoft_datetimepicker', visible: true) do
-      find('td.xdsoft_date[data-date="12"]:not(.xdsoft_other_month)').click
-    end
+  it "uses the browser's own date fields" do
+    expect(page).to have_field('end_date', type: 'date', with: '2015-05-20')
+    expect(page).to have_field('end_datetime', type: 'datetime-local', with: '2015-05-20T11:30')
 
-    expect(find('#end_date').value).to eq('2015/05/12')
+    within('#date-pickers') do
+      expect(page).to have_field('styles_date', type: 'date', with: '2015-05-20')
+      expect(page).to have_field('styles_date_time', type: 'datetime-local', with: '2015-05-20T11:30')
+      expect(page).to have_field('styles_blank_date', type: 'date', with: '')
+    end
   end
 
-  it 'has a working date and time picker' do
-    find('#end_datetime').click
-    within('.xdsoft_datetimepicker', visible: true) do
-      find('td.xdsoft_date[data-date="12"]:not(.xdsoft_other_month)').click
-      find('.xdsoft_time[data-hour="14"][data-minute="0"]').click
-    end
+  it 'knows the first and last allowed day of a limited date field' do
+    field = find('#styles_limited_date[min="2015-05-10"][max="2015-05-25"]')
 
-    expect(find('#end_datetime').value).to eq('2015/05/12 14:00')
+    field.set('2015-05-26')
+    expect(field.evaluate_script('this.validity.rangeOverflow')).to be(true)
+    field.set('2015-05-09')
+    expect(field.evaluate_script('this.validity.rangeUnderflow')).to be(true)
+    field.set('2015-05-25')
+    expect(field.evaluate_script('this.validity.valid')).to be(true)
+  end
+
+  it 'gives an added date row the next day' do
+    within('#nested-dates') do
+      click_link 'add new date'
+
+      expect(all("input[type='date']").map(&:value)).to eq(%w[2015-05-20 2015-05-21])
+    end
   end
 
   it 'shows what a failed drag to re-order looks like' do

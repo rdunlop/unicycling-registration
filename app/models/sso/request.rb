@@ -3,7 +3,8 @@
 module Sso
   class Request
     LIFETIME = 15.minutes
-    INTENTS = %w[sign_in sign_up].freeze
+    # "account" asks for the account settings instead of a sign-in code
+    INTENTS = %w[sign_in sign_up account].freeze
     # The login host keeps the request in its session, a cookie which holds 4 KB
     MAX_TOKEN_BYTESIZE = 2048
 
@@ -48,6 +49,10 @@ module Sso
 
     def sign_up?
       intent == "sign_up"
+    end
+
+    def account?
+      intent == "account"
     end
   end
 end

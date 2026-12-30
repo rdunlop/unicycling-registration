@@ -1,10 +1,13 @@
-= render layout: "styles/example", locals: { id: "date-pickers", title: "Date and time pickers", script: "date_picker.js (datetimepicker)", used_on: "a registrant's Lodging step (first and last day limited)" } do
+= render layout: "styles/example", locals: { id: "date-pickers", title: "Date and time fields", script: "none (the browser's own fields)", used_on: "a registrant's Lodging step (first and last day limited), Important Dates, a competition's settings" } do
   .field
     = label_tag :styles_date, "Date"
-    = text_field_tag :styles_date, "2015/05/20", class: "datepicker"
+    = date_field_tag :styles_date, "2015-05-20"
   .field
-    = label_tag :styles_limited_date, "Date between 2015/05/10 and 2015/05/25"
-    = text_field_tag :styles_limited_date, "2015/05/15", class: "datepicker", data: { min_date: "2015/05/10", max_date: "2015/05/25" }
+    = label_tag :styles_limited_date, "Date between 2015-05-10 and 2015-05-25"
+    = date_field_tag :styles_limited_date, "2015-05-15", min: "2015-05-10", max: "2015-05-25"
   .field
     = label_tag :styles_date_time, "Date and time"
-    = text_field_tag :styles_date_time, "2015/05/20 11:30", class: "datetimepicker"
+    = datetime_field_tag :styles_date_time, "2015-05-20T11:30"
+  .field
+    = label_tag :styles_blank_date, "Date without a value"
+    = date_field_tag :styles_blank_date
