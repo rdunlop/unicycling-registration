@@ -36,6 +36,12 @@ describe 'legacy_application.js, when jQuery is ready before it runs', :js do
     wait_for_page_scripts
   end
 
+  # This app has a server and a browser of its own, so close the browser
+  after do
+    page.reset! # raises any error from the server, which `quit` would discard
+    page.quit
+  end
+
   it 'runs all of the script' do
     expect(page.evaluate_script('window.jqueryWasReady')).to be(true)
     # set at the end of the file

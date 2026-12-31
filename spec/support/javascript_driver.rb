@@ -30,13 +30,16 @@ class TestTenantMiddleware
   end
 end
 
+# Capybara keeps a server and a browser for each app object, and closes neither before
+# the end of the run. So all the browser specs use this one object, and share one of each.
+# Capybara resets the session after each example, and Cuprite then discards the browser
+# context: the pages, cookies, local storage and cache. It also restores the window size.
+# A spec which sets another app must quit its session (see script_timing_spec.rb).
+BROWSER_SPECS_APP = TestTenantMiddleware.new(Rails.application)
+
 RSpec.configure do |config|
   config.before(:each, :js, type: :feature) do
-    rails_app = Rails.application
-    Capybara.app = Rack::Builder.new do
-      use TestTenantMiddleware
-      run rails_app
-    end
+    Capybara.app = BROWSER_SPECS_APP
   end
 
   config.around(:each, :js) do |example|
