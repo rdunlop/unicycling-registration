@@ -6,7 +6,17 @@
 (function() {
   // what counts as no value
   const empty = function(d) { return !d || d === '-'; };
-  const stripTags = function(d) { return d.replace(/<.*?>/g, ''); };
+  // Repeated, so that removing one tag cannot leave another behind. The result is
+  // only compared and searched, never put back into the page.
+  const stripTags = function(d) {
+    let previous;
+    let text = d;
+    do {
+      previous = text;
+      text = text.replace(/<.*?>/g, '');
+    } while (text !== previous);
+    return text;
+  };
   const oneLine = function(d) { return d.replace(/[\r\n]/g, ' '); };
   // without currency signs and thousands separators
   const stripFormatting = function(d) { return d.replace(/[',$£€¥%\u2009\u202F\u20BD\u20a9\u20BArfk]/gi, ''); };
