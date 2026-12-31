@@ -1,0 +1,19 @@
+---
+fr:
+  user_conventions:
+    destroy:
+      failed: Impossible de vous retirer de cette convention. Veuillez réessayer.
+      refused: 'Vous ne pouvez pas quitter cette convention, car vous avez : %{reasons}.'
+      success: Vous avez quitté la convention.
+    leave:
+      action: Quitter cette convention
+      blocked: 'Vous ne pouvez pas quitter %{convention}, car vous avez :'
+      confirm: Voulez-vous vraiment quitter %{convention} ?
+      description: Si vous avez rejoint %{convention} par erreur, vous pouvez la quitter. Vous serez déconnecté.
+      title: Quitter cette convention
+    leave_blockers:
+      judge_or_volunteer: un rôle de juge ou de bénévole
+      payments: des paiements
+      refunds: des remboursements
+      registrant_access: un accès à d'autres participants (invitations comprises)
+      registrants: des participants (y compris supprimés)

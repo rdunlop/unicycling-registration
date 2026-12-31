@@ -560,6 +560,8 @@ Rails.application.routes.draw do
       passwords: "devise/custom_passwords",
       confirmations: "devise/custom_confirmations"
     }
+    # Leave the current convention
+    resource :user_convention, only: [:destroy]
 
     resources :users, only: [] do
       resources :registrants, only: [:index]

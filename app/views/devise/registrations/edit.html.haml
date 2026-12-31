@@ -66,6 +66,8 @@
         %li= role
     %br
 
+  = render "user_conventions/leave", user: resource
+
   = link_to t(".upgrade_to_admin_action"), new_admin_upgrade_path, class: "secondary button small"
   %br
 

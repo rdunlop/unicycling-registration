@@ -1,0 +1,14 @@
+- user_convention = user.user_conventions.find_by(subdomain: Apartment::Tenant.current)
+- if user_convention
+  - convention = @config.short_name.presence || Apartment::Tenant.current
+  - blockers = user_convention.leave_blockers
+  %h3= t("user_conventions.leave.title")
+  - if blockers.any?
+    %p= t("user_conventions.leave.blocked", convention: convention)
+    %ul
+      - blockers.each do |blocker|
+        %li= t("user_conventions.leave_blockers.#{blocker}")
+  - else
+    %p= t("user_conventions.leave.description", convention: convention)
+    = link_to t("user_conventions.leave.action"), user_convention_path, method: :delete, data: { confirm: t("user_conventions.leave.confirm", convention: convention) }, class: "alert button small"
+  %br
