@@ -1,0 +1,28 @@
+- content_for :auth_screen, "true"
+.auth_screen
+  = render "auth/screens/heading", eyebrow: "creating_account_for", title: t("devise.registrations.new.header")
+  = render "auth/screens/info"
+  .auth_screen__form
+    %p= t("devise.registrations.new.subheader")
+    = simple_form_for(resource, as: resource_name, url: registration_path(resource_name), html: { class: "no_dirty_check auth_form" }) do |f|
+      = render "devise/shared/error_messages", resource: resource
+      - if f.object.errors.messages[:base]
+        %ul
+          - f.object.errors.messages[:base].each do |error|
+            %li= error
+      .auth_field
+        = f.label :email, t("auth.sign_in.email"), required: false
+        = f.email_field :email, autofocus: true, autocomplete: "username"
+      .auth_field
+        = f.label :password
+        %span.auth_field__hint= t("devise.registrations.new.password_min_length")
+        = f.password_field :password, autocomplete: "new-password"
+      .auth_field
+        = f.label :password_confirmation
+        = f.password_field :password_confirmation, autocomplete: "new-password"
+      = hcaptcha_tags(theme: :light)
+      %p= t("devise.registrations.new.confirmation_reminder")
+      %button.auth_submit{ type: "submit" }= t("devise.registrations.new.sign_up")
+    %p.auth_footer
+      %span= t("devise.shared.links.already_have_an_account")
+      = link_to t("devise.shared.links.log_in_here"), new_session_path(resource_name)

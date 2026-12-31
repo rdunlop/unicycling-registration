@@ -2,5 +2,5 @@ en:
   auth:
     context:
       back: "Back to %{convention}"
-      signing_in_to: "Signing in to %{convention}"
-      creating_account_for: "Creating an account for %{convention}"
+      signing_in_to: "Signing in to"
+      creating_account_for: "Creating an account for"

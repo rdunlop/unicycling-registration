@@ -5,3 +5,6 @@ en:
         title: "My conventions"
         empty: "You haven't joined any conventions yet. Use the link your convention's organisers gave you."
         account: "Account settings"
+      list:
+        cannot_leave: "You can't leave, because you have: %{reasons}."
+        confirm_leave: "Are you sure you want to leave %{convention}?"

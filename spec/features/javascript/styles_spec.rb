@@ -28,6 +28,17 @@ describe 'The styles page', :js do
     expect(find('#the_select', visible: :all).value).to eq('Option 3')
   end
 
+  it 'asks before leaving a convention, on My conventions' do
+    within('#my-conventions') do
+      dismiss_confirm { click_button 'Leave this convention' }
+      expect(page).to have_css('.convention_list__leave')
+
+      accept_confirm('Are you sure you want to leave NAUCC 2027?') { click_button 'Leave this convention' }
+    end
+
+    expect(page).to have_content('Example only: nothing was saved.')
+  end
+
   it "uses the browser's own date fields" do
     expect(page).to have_field('end_date', type: 'date', with: '2015-05-20')
     expect(page).to have_field('end_datetime', type: 'datetime-local', with: '2015-05-20T11:30')

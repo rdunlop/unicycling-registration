@@ -1,0 +1,10 @@
+%details.conventions_menu
+  %summary= t("nav_bar.conventions_menu.title")
+  .conventions_menu__panel
+    %ul
+      - conventions.each do |convention|
+        %li
+          = link_to convention[:name], convention[:url]
+          - if convention[:current]
+            %span.conventions_menu__here= t("nav_bar.conventions_menu.here")
+    = link_to t("nav_bar.conventions_menu.manage"), all_url, class: "conventions_menu__manage"

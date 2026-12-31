@@ -1,0 +1,29 @@
+- content_for :auth_screen, "true"
+- name = context_tenant && convention_name(context_tenant)
+.auth_screen
+  = render "auth/screens/heading", eyebrow: "signing_in_to", title: t("auth.sign_in.title")
+  = render "auth/screens/info"
+  .auth_screen__form
+    = simple_form_for(resource, as: resource_name, url: session_path(resource_name), html: { class: "no_dirty_check auth_form" }) do |f|
+      .auth_field
+        = f.label :email, t("auth.sign_in.email"), required: false
+        = f.email_field :email, autofocus: true, autocomplete: "username"
+      .auth_field.auth_field--password
+        = f.label :password
+        = f.password_field :password, autocomplete: "current-password"
+        = link_to t("auth.sign_in.forgot_password"), new_password_path(resource_name), class: "auth_field__forgot"
+      %label.auth_check
+        = f.check_box :remember_me
+        = t("auth.sign_in.remember_me")
+      %button.auth_submit{ type: "submit" }
+        - if name
+          %span.auth_submit__long= t("auth.sign_in.submit_and_continue", convention: name)
+          %span.auth_submit__short= t("auth.sign_in.submit")
+        - else
+          %span= t("auth.sign_in.submit")
+      - if name
+        %p.auth_screen__return= t("auth.sign_in.will_return", convention: name, language: t("language_name"))
+    %p.auth_footer
+      %span= t("auth.sign_in.new_user")
+      = link_to t("auth.sign_in.create_account"), new_registration_path(resource_name)
+    %p.auth_footer__minor= link_to t("devise.shared.links.need_confirmation_instructions"), new_confirmation_path(resource_name)

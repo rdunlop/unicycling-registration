@@ -1,0 +1,24 @@
+en:
+  auth:
+    layout:
+      brand: "UDA"
+      title: "Account sign-in"
+      short_title: "Sign-in"
+      language: "Language"
+    info:
+      title: "One sign-in for every convention"
+      text: "Every convention that uses UDA shares this sign-in page. If you have registered for any of them before, use that same email and password."
+      one_account: "You only need one account"
+      reset_everywhere: "Resetting your password changes it everywhere"
+      return: "Afterwards you go straight back to the convention you came from"
+      footnote: "Each convention still keeps its own registrations and payments."
+    sign_in:
+      title: "Sign in to UDA"
+      email: "Email"
+      forgot_password: "Forgot password?"
+      remember_me: "Keep me signed in on this device"
+      submit: "Sign in"
+      submit_and_continue: "Sign in and continue to %{convention}"
+      will_return: "You will return to %{convention}, in %{language}."
+      new_user: "Never used UDA for any convention?"
+      create_account: "Create an account"
