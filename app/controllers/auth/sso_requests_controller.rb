@@ -39,7 +39,9 @@ module Auth
     # The host comes only from the tenant, never from anything in the URL
     def redirect_to_convention(sso_request)
       forget_convention
-      code = SsoCode.issue!(user: current_user, sso_request: sso_request, locale: I18n.locale)
+      # Someone signed in before logins were recorded gets one now
+      login = Sso::LoginSession.current(warden) || Sso::LoginSession.start(current_user, warden)
+      code = SsoCode.issue!(user: current_user, sso_request: sso_request, locale: I18n.locale, sso_login: login)
       callback = sso_callback_path(locale: I18n.locale, code: code, state: sso_request.state)
 
       redirect_to "#{sso_request.tenant.base_url}#{callback}", allow_other_host: true

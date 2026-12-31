@@ -23,6 +23,7 @@ Rails.application.routes.draw do
       get "sso", to: "auth/placeholders#show", as: :auth_placeholder
       get "sso/authorize", to: "auth/sso_requests#show"
       get "sso/continue", to: "auth/sso_requests#continue"
+      get "sso/sign_out", to: "auth/sign_outs#show"
       get "conventions", to: "auth/conventions#index"
       get "welcome/confirm", to: "auth/registration_confirmations#show"
     end

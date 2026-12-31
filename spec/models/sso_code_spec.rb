@@ -6,7 +6,8 @@ RSpec.describe SsoCode do
   let(:sso_request) do
     Sso::Request.new(tenant, "return_path" => "/fr/registrants", "state" => "the-state")
   end
-  let!(:code) { described_class.issue!(user: user, sso_request: sso_request, locale: :fr) }
+  let(:sso_login) { SsoLogin.start!(user) }
+  let!(:code) { described_class.issue!(user: user, sso_request: sso_request, locale: :fr, sso_login: sso_login) }
   let(:record) { described_class.last }
 
   def redeem(tenant: self.tenant, state: "the-state", session_state: "the-state", code: self.code)
@@ -22,6 +23,13 @@ RSpec.describe SsoCode do
 
   it "lives in the public schema" do
     expect(described_class.table_name).to eq("public.sso_codes")
+  end
+
+  it "is refused once its login has ended" do
+    SsoLogin.end!(sso_login.token_digest)
+
+    expect(redeem).to eq(:signed_out)
+    expect(record.used_at).to be_nil
   end
 
   it "can be redeemed" do
@@ -73,7 +81,7 @@ RSpec.describe SsoCode do
 
   it "deletes codes older than a day when issuing one" do
     travel(1.day + 2.minutes) do
-      described_class.issue!(user: user, sso_request: sso_request, locale: :fr)
+      described_class.issue!(user: user, sso_request: sso_request, locale: :fr, sso_login: sso_login)
     end
 
     expect(described_class.count).to eq(1)

@@ -2,22 +2,24 @@
 #
 # Table name: public.sso_codes
 #
-#  id          :bigint           not null, primary key
-#  user_id     :integer          not null
-#  tenant_id   :integer          not null
-#  code_digest :string           not null
-#  state       :string           not null
-#  return_path :text             not null
-#  locale      :string           not null
-#  expires_at  :datetime         not null
-#  used_at     :datetime
-#  created_at  :datetime         not null
-#  updated_at  :datetime         not null
+#  id           :bigint           not null, primary key
+#  user_id      :integer          not null
+#  tenant_id    :integer          not null
+#  code_digest  :string           not null
+#  state        :string           not null
+#  return_path  :text             not null
+#  locale       :string           not null
+#  expires_at   :datetime         not null
+#  used_at      :datetime
+#  created_at   :datetime         not null
+#  updated_at   :datetime         not null
+#  sso_login_id :bigint
 #
 # Indexes
 #
 #  index_sso_codes_on_code_digest  (code_digest) UNIQUE
 #  index_sso_codes_on_expires_at   (expires_at)
+#  index_sso_codes_on_sso_login_id (sso_login_id)
 #  index_sso_codes_on_user_id      (user_id)
 #
 
@@ -28,16 +30,18 @@ class SsoCode < ApplicationRecord
   KEEP_FOR = 1.day
 
   belongs_to :user
+  belongs_to :sso_login, optional: true
 
   validates :tenant_id, :code_digest, :state, :return_path, :locale, :expires_at, presence: true
 
   # Returns the raw code, which only the redirect to the convention may carry
-  def self.issue!(user:, sso_request:, locale:)
+  def self.issue!(user:, sso_request:, locale:, sso_login:)
     where(expires_at: ...KEEP_FOR.ago).delete_all
 
     code = SecureRandom.urlsafe_base64(32)
     create!(
       user: user,
+      sso_login: sso_login,
       tenant_id: sso_request.tenant.id,
       code_digest: digest(code),
       state: sso_request.state,
@@ -70,6 +74,8 @@ class SsoCode < ApplicationRecord
   def refusal(tenant:, state:, session_state:)
     return :used if used_at
     return :expired if expires_at <= Time.current
+    # Signed out since the code was made
+    return :signed_out if sso_login.nil? || sso_login.ended?
     return :other_convention if tenant_id != tenant.id
     return :missing_state if state.blank? || session_state.blank?
 
