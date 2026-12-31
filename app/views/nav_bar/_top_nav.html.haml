@@ -12,4 +12,6 @@
   - if user_signed_in?
     .top-bar-right
       %ul.menu.horizontal
+        - if auth_host.present? && @tenant
+          %li= render "nav_bar/conventions_menu", conventions: my_conventions_menu_items, all_url: "#{auth_base_url}#{conventions_path}"
         %li= link_to t('.sign_out'), destroy_user_session_path, :method => :delete

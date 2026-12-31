@@ -1,0 +1,17 @@
+= render layout: "styles/example", locals: { id: "sign-in", title: "Shared sign-in", script: "none", used_on: "the sign-in and sign-up pages of the central login host" } do
+  .auth_screen.auth_screen--example
+    %div
+      %h3.auth_screen__heading
+        %span.auth_screen__eyebrow= t("auth.context.signing_in_to")
+        %span NAUCC 2027
+    = render "auth/screens/info"
+    .auth_screen__form
+      .auth_field
+        %label{ for: "styles_auth_email" }= t("auth.sign_in.email")
+        %input#styles_auth_email{ type: "email", value: "someone@example.com" }
+      %button.auth_submit{ type: "button" }= t("auth.sign_in.submit_and_continue", convention: "NAUCC 2027")
+
+= render layout: "styles/example", locals: { id: "my-conventions", title: "My conventions", script: "none; the Leave button asks first", used_on: "My conventions on the login host, and the header of a convention's pages" } do
+  = render "auth/conventions/list", conventions: [{ name: "NAUCC 2027", url: "#contents", leave_path: demo_styles_path, blockers: [] }, { name: "Unicon 22", url: "#contents", leave_path: demo_styles_path, blockers: [:registrants, :payments] }]
+  .conventions_menu_example
+    = render "nav_bar/conventions_menu", conventions: [{ name: "NAUCC 2027", url: "#contents", current: true }, { name: "Unicon 22", url: "#contents", current: false }], all_url: "#contents"

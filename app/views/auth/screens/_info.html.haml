@@ -1,0 +1,11 @@
+-# Open on a phone until closed. A laptop shows it beside the form.
+%details.auth_info{ open: true }
+  %summary
+    %h2= t("auth.info.title")
+  %p= t("auth.info.text")
+  .auth_info__more
+    %ul
+      %li= t("auth.info.one_account")
+      %li= t("auth.info.reset_everywhere")
+      %li= t("auth.info.return")
+    %p.auth_info__footnote= t("auth.info.footnote")

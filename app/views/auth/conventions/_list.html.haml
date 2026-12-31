@@ -1,0 +1,12 @@
+- if conventions.any?
+  %ul.convention_list
+    - conventions.each do |convention|
+      %li.convention_list__item
+        = link_to convention[:name], convention[:url], class: "convention_list__name"
+        - if convention[:blockers].any?
+          - reasons = convention[:blockers].map { |blocker| t("user_conventions.leave_blockers.#{blocker}") }
+          %p.convention_list__note= t("auth.conventions.list.cannot_leave", reasons: reasons.to_sentence)
+        - else
+          = button_to t("user_conventions.leave.action"), convention[:leave_path], method: :delete, class: "convention_list__leave", data: { confirm: t("auth.conventions.list.confirm_leave", convention: convention[:name]) }
+- else
+  %p= t("auth.conventions.index.empty")

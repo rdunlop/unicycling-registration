@@ -1,7 +1,4 @@
-- if login_host?
-  = render "auth/context", heading: "signing_in_to"
-- else
-  = render "devise/sessions/access_links"
+= render "devise/sessions/access_links"
 
 %h2= t(".action")
 = simple_form_for(resource, :as => resource_name, :url => session_path(resource_name), html: { class: "no_dirty_check" } ) do |f|

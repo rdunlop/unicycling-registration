@@ -15,6 +15,13 @@ RSpec.describe "/styles", type: :request do
       expect(response).to be_successful
     end
 
+    it "shows the pieces of the shared sign-in" do
+      expect(page).to have_css("#sign-in details.auth_info")
+      expect(page).to have_css("#my-conventions .convention_list__leave")
+      expect(page).to have_css("#my-conventions .convention_list__note")
+      expect(page).to have_css("#my-conventions .conventions_menu", text: "You are here")
+    end
+
     it "has a section for every link in its list" do
       anchors = page.all(".styles_contents a").map { |link| link[:href].delete_prefix("#") }
 

@@ -39,6 +39,11 @@ class Tenant < ApplicationRecord
     ["www", Rails.configuration.auth_subdomain, Rails.configuration.translations_subdomain].compact_blank.map(&:downcase)
   end
 
+  # The conventions which the user has joined, and which still exist, oldest first
+  def self.joined_by(user)
+    where(subdomain: user.user_conventions.map(&:subdomain)).order(:id)
+  end
+
   def to_s
     description
   end

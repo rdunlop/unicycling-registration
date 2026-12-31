@@ -1,0 +1,34 @@
+!!! 5
+%html{ lang: I18n.locale }
+  %head
+    = javascript_importmap_tags
+    = render partial: "layouts/metatags"
+    = javascript_include_tag "legacy_application", defer: true
+    %title
+      = t("auth.layout.brand")
+      = t("auth.layout.title")
+    = stylesheet_link_tag "base_purple_blue", media: "all"
+    = csrf_meta_tags
+    = render "shared/analytics/google"
+    = render "shared/analytics/google_4"
+  %body.auth_page
+    %header.auth_header
+      .auth_header__brand
+        %strong= t("auth.layout.brand")
+        %span.auth_header__title= t("auth.layout.title")
+        %span.auth_header__short_title= t("auth.layout.short_title")
+      .auth_header__tools
+        - if user_signed_in?
+          = button_to t("nav_bar.top_nav.sign_out"), destroy_user_session_path, method: :delete, class: "auth_link_button"
+        %span.auth_header__language_label= t("auth.layout.language")
+        %details.auth_language
+          %summary= t("language_name")
+          %ul
+            - current_config_available_locales.each do |locale|
+              %li= link_to t("language_name", locale: locale), login_host_locale_path(locale), hreflang: locale, lang: locale
+    %main.auth_main
+      = render "shared/flashes"
+      - if content_for?(:auth_screen)
+        = yield
+      - else
+        .auth_panel= yield

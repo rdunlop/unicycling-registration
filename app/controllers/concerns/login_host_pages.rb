@@ -2,6 +2,7 @@
 # serve the conventions too, so all of it depends on which host was asked.
 module LoginHostPages
   extend ActiveSupport::Concern
+  include ConventionNamesHelper
 
   included do
     # Ahead of everything else, because authentication can already run in the
@@ -11,7 +12,7 @@ module LoginHostPages
     skip_before_action :load_tenant, if: :login_host?
     layout :login_host_layout
 
-    helper_method :login_host?, :context_tenant, :convention_name, :convention_url,
+    helper_method :login_host?, :context_tenant, :convention_url,
                   :convention_roles, :current_config_available_locales
   end
 
@@ -26,7 +27,7 @@ module LoginHostPages
   end
 
   def login_host_layout
-    login_host? ? "global" : "application"
+    login_host? ? "auth" : "application"
   end
 
   def use_public_schema(&block)
@@ -45,6 +46,9 @@ module LoginHostPages
   end
 
   def use_convention_context
+    # The sign-in and sign-up pages here have their own templates, so that
+    # a convention's own pages stay as they are
+    request.variant = :login_host
     named = Sso::ConventionParam.find(params[:convention]) if params[:convention].present?
     remember_convention(named) if named
     Sso::Current.tenant = context_tenant
@@ -101,16 +105,6 @@ module LoginHostPages
     return super unless login_host?
 
     Rails.configuration.mail_skip_confirmation || stored_sso_request&.kiosk == true
-  end
-
-  def convention_name(tenant)
-    Rails.cache.fetch(["sso/convention_name", tenant.id, I18n.locale], expires_in: 5.minutes) do
-      name = Apartment::Tenant.switch(tenant.subdomain) do
-        config = EventConfiguration.singleton
-        config.long_name.presence || config.short_name.presence
-      end
-      name || tenant.description
-    end
   end
 
   # A page of the convention which the visitor came from

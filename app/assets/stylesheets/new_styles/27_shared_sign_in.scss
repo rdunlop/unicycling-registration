@@ -1,0 +1,539 @@
+// The central login host, and the My conventions menu of a convention's header.
+// Foundation's breakpoints: below 40em is a phone.
+$auth-ink: #1b1d22;
+$auth-muted: #4b515b;
+$auth-blue: #1f5fae;
+$auth-navy: #1a3f6b;
+$auth-border: #dedfdc;
+$auth-field-border: #c6c8c6;
+$auth-page: #f5f5f3;
+$auth-tint: #eaf1fb;
+$auth-tint-border: #c5d9f1;
+
+.auth_page {
+  background: $auth-page;
+  color: $auth-ink;
+
+  a {
+    color: $auth-blue;
+  }
+}
+
+.auth_header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 1rem;
+  background: #fff;
+  border-bottom: 1px solid $auth-border;
+
+  form {
+    margin: 0;
+  }
+}
+
+.auth_header__brand,
+.auth_header__tools {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.auth_header__brand strong {
+  font-size: 1.25rem;
+}
+
+.auth_header__title,
+.auth_header__language_label {
+  display: none;
+  color: $auth-muted;
+}
+
+.auth_header__short_title {
+  color: $auth-muted;
+}
+
+.auth_link_button {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: $auth-blue;
+  cursor: pointer;
+}
+
+.auth_language {
+  position: relative;
+
+  summary {
+    cursor: pointer;
+    list-style: none;
+    border: 1px solid $auth-field-border;
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.9rem;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &::after {
+      content: " \25BE";
+    }
+  }
+
+  ul {
+    position: absolute;
+    right: 0;
+    z-index: 20;
+    min-width: 10rem;
+    margin: 0.25rem 0 0;
+    padding: 0.25rem 0;
+    list-style: none;
+    background: #fff;
+    border: 1px solid $auth-field-border;
+    border-radius: 0.5rem;
+  }
+
+  li a {
+    display: block;
+    padding: 0.4rem 0.9rem;
+  }
+}
+
+.auth_main {
+  max-width: 57rem;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+}
+
+// Pages without their own arrangement
+.auth_panel {
+  max-width: 36rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+  background: #fff;
+  border: 1px solid $auth-border;
+  border-radius: 1rem;
+
+  h1 {
+    font-size: 1.75rem;
+    font-weight: bold;
+  }
+
+  h2 {
+    font-size: 1.35rem;
+  }
+
+  h3 {
+    font-size: 1.15rem;
+  }
+
+  // Labels above their fields: the card is too narrow for them side by side
+  .columns.small-3,
+  .columns.small-9 {
+    width: 100%;
+    text-align: left;
+  }
+
+  legend {
+    font-weight: bold;
+  }
+}
+
+.auth_screen__back {
+  margin-bottom: 1rem;
+
+  a::before {
+    content: "\2039\00a0\00a0";
+  }
+}
+
+.auth_screen__heading {
+  font-size: 1.75rem;
+  font-weight: bold;
+  margin-bottom: 1rem;
+
+  span {
+    display: block;
+  }
+
+  .auth_screen__eyebrow {
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: $auth-muted;
+  }
+}
+
+.auth_info {
+  margin-bottom: 1rem;
+  padding: 1rem 1.25rem;
+  background: $auth-tint;
+  border: 1px solid $auth-tint-border;
+  border-radius: 1rem;
+  color: $auth-navy;
+
+  summary {
+    cursor: pointer;
+    margin-bottom: 0.5rem;
+
+    h2 {
+      display: inline;
+      font-size: 1.05rem;
+      font-weight: bold;
+      color: inherit;
+    }
+  }
+
+  p {
+    margin-bottom: 0;
+  }
+}
+
+.auth_info__more {
+  display: none;
+}
+
+.auth_field {
+  margin-bottom: 1rem;
+
+  label {
+    font-weight: bold;
+    color: $auth-ink;
+  }
+
+  input[type="email"],
+  input[type="password"] {
+    height: 3rem;
+    margin: 0.25rem 0 0;
+    border-radius: 0.5rem;
+    border-color: $auth-field-border;
+  }
+}
+
+.auth_field__hint {
+  display: block;
+  font-size: 0.85rem;
+  color: $auth-muted;
+}
+
+.auth_field__forgot {
+  display: block;
+  margin-top: 0.5rem;
+  text-align: right;
+  text-decoration: underline;
+}
+
+.auth_check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+  font-size: 1rem;
+
+  input {
+    margin: 0;
+  }
+}
+
+.auth_submit {
+  display: block;
+  width: 100%;
+  padding: 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: $auth-blue;
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: bold;
+  cursor: pointer;
+
+  &:hover,
+  &:focus {
+    background: $auth-navy;
+  }
+}
+
+.auth_submit__long {
+  display: none;
+}
+
+.auth_screen__return {
+  margin: 0.75rem 0 0;
+  text-align: center;
+  color: $auth-muted;
+  font-size: 0.9rem;
+}
+
+.auth_footer {
+  margin: 1.5rem 0 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid $auth-border;
+  color: $auth-muted;
+
+  span {
+    display: block;
+  }
+
+  a {
+    text-decoration: underline;
+    font-weight: bold;
+  }
+}
+
+.auth_footer__minor {
+  margin: 0.75rem 0 0;
+  font-size: 0.85rem;
+}
+
+.convention_list {
+  margin: 0 0 1rem;
+  list-style: none;
+}
+
+.convention_list__item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid $auth-border;
+
+  form {
+    margin: 0;
+  }
+
+  &:last-child {
+    border-bottom: 0;
+  }
+}
+
+.convention_list__name {
+  font-size: 1.1rem;
+  font-weight: bold;
+}
+
+.convention_list__note {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 0.85rem;
+  color: $auth-muted;
+}
+
+.convention_list__leave {
+  padding: 0.4rem 0.8rem;
+  background: #fff;
+  border: 1px solid #a8291f;
+  border-radius: 0.4rem;
+  color: #a8291f;
+  cursor: pointer;
+}
+
+@media screen and (min-width: 40em) {
+  .auth_header {
+    padding: 0.75rem 2rem;
+  }
+
+  .auth_header__title,
+  .auth_header__language_label {
+    display: inline;
+  }
+
+  .auth_header__short_title {
+    display: none;
+  }
+
+  .auth_header__title {
+    border-left: 1px solid $auth-border;
+    padding-left: 0.75rem;
+  }
+
+  .auth_main {
+    padding-top: 2rem;
+  }
+
+  .auth_panel {
+    padding: 2rem;
+  }
+}
+
+// The form in a card, with the information beside it
+@media screen and (min-width: 52em) {
+  .auth_screen {
+    display: grid;
+    grid-template-columns: minmax(0, 1.28fr) minmax(0, 1fr);
+    grid-template-areas:
+      "back ."
+      "heading info"
+      "form info";
+    grid-template-rows: auto auto 1fr;
+    column-gap: 2.5rem;
+  }
+
+  #sso_context {
+    display: contents;
+  }
+
+  .auth_screen__back {
+    grid-area: back;
+  }
+
+  .auth_screen__heading,
+  .auth_screen__form {
+    padding: 0 2rem;
+    background: #fff;
+    border: 1px solid $auth-border;
+  }
+
+  .auth_screen__heading {
+    grid-area: heading;
+    margin: 0;
+    padding-top: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 0;
+    border-radius: 1rem 1rem 0 0;
+    font-size: 2.25rem;
+  }
+
+  .auth_screen__form {
+    grid-area: form;
+    align-self: start;
+    padding-bottom: 2rem;
+    border-top: 0;
+    border-radius: 0 0 1rem 1rem;
+  }
+
+  .auth_screen .auth_info {
+    grid-area: info;
+    align-self: start;
+    padding: 2rem;
+
+    summary {
+      pointer-events: none;
+      list-style: none;
+      margin-bottom: 1rem;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      h2 {
+        display: block;
+        font-size: 1.35rem;
+      }
+    }
+  }
+
+  .auth_info__more {
+    display: block;
+    margin-top: 1rem;
+
+    ul {
+      margin-left: 1.25rem;
+    }
+  }
+
+  .auth_info__footnote {
+    padding-top: 1rem;
+    border-top: 1px solid $auth-tint-border;
+    font-size: 0.9rem;
+  }
+
+  .auth_field--password {
+    display: grid;
+    grid-template-columns: 1fr auto;
+
+    input {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+
+    .auth_field__forgot {
+      grid-column: 2;
+      grid-row: 1;
+      margin: 0;
+    }
+  }
+
+  .auth_submit__long {
+    display: inline;
+  }
+
+  .auth_submit__short,
+  .auth_screen__return {
+    display: none;
+  }
+
+  .auth_footer span {
+    display: inline;
+  }
+
+  // Inside /styles, which is narrower than the sign-in page
+  .auth_screen.auth_screen--example {
+    column-gap: 2rem;
+  }
+}
+
+.conventions_menu {
+  position: relative;
+  margin: 0;
+
+  summary {
+    cursor: pointer;
+    padding: 0.5rem 1rem;
+    color: #fff;
+  }
+}
+
+.conventions_menu__panel {
+  position: absolute;
+  left: 0;
+  z-index: 30;
+  min-width: 16rem;
+  padding: 0.5rem 0;
+  background: #fff;
+  border: 1px solid $auth-border;
+  border-radius: 0.5rem;
+  color: $auth-ink;
+
+  // The top bar gives its lists a dark background
+  ul,
+  .top-bar & ul {
+    margin: 0;
+    list-style: none;
+    background: transparent;
+  }
+
+  // The top bar makes its links white
+  a,
+  .top-bar & a {
+    display: inline-block;
+    padding: 0.35rem 1rem;
+    color: $auth-blue;
+  }
+}
+
+.conventions_menu__here {
+  font-size: 0.8rem;
+  color: $auth-muted;
+}
+
+.conventions_menu__manage {
+  border-top: 1px solid $auth-border;
+}
+
+// From here the menu is at the right-hand end of the header
+@media screen and (min-width: 1024px) {
+  .conventions_menu__panel {
+    right: 0;
+    left: auto;
+  }
+}
+
+// The summary is white for the dark header
+.conventions_menu_example {
+  display: inline-block;
+  background: #333;
+  margin-bottom: 8rem;
+}
