@@ -35,7 +35,6 @@ gem 'country_select'
 gem 'foundation-rails'
 gem "haml-rails"
 gem 'importmap-rails'
-gem 'jquery-datatables-rails'
 gem 'jquery-rails'
 gem 'money-rails'
 gem 'recaptcha', require: 'recaptcha/rails'

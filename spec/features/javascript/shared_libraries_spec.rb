@@ -1,6 +1,6 @@
 require 'spec_helper'
 
-# jQuery, Foundation and SortableJS, pinned in config/importmap.rb
+# jQuery, Foundation, SortableJS and DataTables, pinned in config/importmap.rb
 describe 'The shared JavaScript libraries', :js do
   let(:user) { FactoryBot.create(:super_admin_user) }
 
@@ -20,12 +20,15 @@ describe 'The shared JavaScript libraries', :js do
     expect(page).to have_css('#jquery_version', text: '3.7.1', exact_text: true)
     expect(page).to have_css('#foundation_version', text: '6.6.2', exact_text: true)
     expect(page).to have_css('#sortable_version', text: '1.15.6', exact_text: true)
+    expect(page).to have_css('#datatables_version', text: '3.1.8', exact_text: true)
   end
 
   it 'are each loaded once, from vendor/javascript' do
     expect(loaded_scripts.grep(/jquery-\d/).size).to eq(1)
     expect(loaded_scripts.grep(/foundation-sites/).size).to eq(1)
     expect(loaded_scripts.grep(/sortablejs/).size).to eq(1)
+    expect(loaded_scripts.grep(/datatables\.net-\d/).size).to eq(1)
+    expect(loaded_scripts.grep(/datatables\.net-zf-\d/).size).to eq(1)
     # the copies in the gems
     expect(loaded_scripts.grep(%r{/(jquery|foundation)(\.self)?(-\h{20,})?\.js\z})).to be_empty
 
