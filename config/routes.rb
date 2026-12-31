@@ -470,10 +470,11 @@ Rails.application.routes.draw do
       end
     end
 
+    resource :registrant_copies, only: %i[create show], controller: "registrants/copies"
+
     resources :registrants, only: %i[new show destroy] do
       resources :build, controller: 'registrants/build', only: %i[index show update create] do
         collection do
-          post :create_from_previous
           delete :drop_event
         end
       end

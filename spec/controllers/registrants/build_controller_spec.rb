@@ -188,30 +188,6 @@ describe Registrants::BuildController do
       @ws24 = FactoryBot.create(:wheel_size_24)
     end
 
-    context "when creating with copy-from-previous convention" do
-      before do
-        FactoryBot.create(:tenant, subdomain: "other")
-        Apartment::Tenant.create("other")
-        Apartment::Tenant.switch "other" do
-          FactoryBot.create(:event_configuration, organization_membership_type: "usa")
-          @other_reg = FactoryBot.create(:competitor, user: user)
-        end
-      end
-
-      after do
-        Apartment::Tenant.drop("other")
-      end
-
-      let(:previous_reg_reference) { RegistrantCopier.build_key("other", @other_reg.id) }
-
-      it "can create a competitor based on a previous convention record" do
-        expect do
-          post :create_from_previous, params: { registrant: { registrant_type: "competitor" }, registrant_id: "new", previous_registrant: previous_reg_reference }
-        end.to change(Registrant, :count).by(1)
-        expect(Registrant.last.contact_detail).not_to be_nil
-      end
-    end
-
     describe "with valid params" do
       before do
         @comp_attributes = valid_attributes.merge(registrant_type: 'competitor')

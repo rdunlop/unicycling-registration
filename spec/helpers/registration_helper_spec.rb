@@ -38,11 +38,17 @@ describe RegistrationHelper do
       end
 
       it "returns the registrants with subdomain keys" do
-        expect(helper.previous_registrants_for(user)).to eq(
+        expect(helper.previous_registrants_for(user).map { |person| [person.subdomain, person.name, person.key] }).to eq(
           [
-            ["other - Bob Smith", RegistrantCopier.build_key("other", @old_registrant.id)]
+            ["other", "Bob Smith", RegistrantCopier.build_key("other", @old_registrant.id)]
           ]
         )
+      end
+
+      it "notes when the person is already registered here" do
+        FactoryBot.create(:competitor, user: user, first_name: "bob", last_name: "Smith", birthday: @old_registrant.birthday)
+
+        expect(helper.previous_registrants_for(user).map(&:registered_here?)).to eq([true])
       end
 
       context "with a 2nd, older convention" do
@@ -55,12 +61,41 @@ describe RegistrationHelper do
         end
 
         it "returns the registrants in reverse calendar order" do
-          expect(helper.previous_registrants_for(user)).to eq(
+          expect(helper.previous_registrants_for(user).map(&:key)).to eq(
             [
-              ["other - Bob Smith", RegistrantCopier.build_key("other", @old_registrant.id)],
-              ["older - Robert Smith", RegistrantCopier.build_key("older", @older_registrant.id)]
+              RegistrantCopier.build_key("other", @old_registrant.id),
+              RegistrantCopier.build_key("older", @older_registrant.id)
             ]
           )
+        end
+      end
+
+      context "with the same person at an older convention" do
+        before do
+          travel(- 2.months) do
+            create_registrant_in_previous_convention(
+              subdomain: "older", user_attributes: { first_name: "BOB", last_name: "Smith ", birthday: @old_registrant.birthday }
+            )
+          end
+        end
+
+        it "lists the person once, from the most recent registration" do
+          people = helper.previous_registrants_for(user)
+
+          expect(people.map(&:key)).to eq([RegistrantCopier.build_key("other", @old_registrant.id)])
+          expect(people.first.other_subdomains).to eq(["older"])
+        end
+      end
+
+      context "with somebody of the same name but another birthday" do
+        before do
+          create_registrant_in_previous_convention(
+            subdomain: "older", user_attributes: { first_name: "Bob", last_name: "Smith", birthday: Date.new(1950, 1, 1) }
+          )
+        end
+
+        it "lists them separately" do
+          expect(helper.previous_registrants_for(user).size).to eq(2)
         end
       end
     end

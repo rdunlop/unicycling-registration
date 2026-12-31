@@ -1,0 +1,43 @@
+---
+en:
+  registrants:
+    copies:
+      picker:
+        title: Copy people from previous conventions
+        copy: Copy
+        register_as: Register as
+        born: "Born %{date}"
+        from: "From %{convention}."
+        also_at: "Also at %{conventions}."
+        registered_here: Already registered at this convention.
+        submit: Copy selected
+        nobody: There is nobody to copy from a previous convention. Use "New Registrant" instead.
+      explanation:
+        copied: >-
+          Copied: name, birthday, pronouns, competitive gender, address, phone numbers, email, club,
+          and the membership number when this convention uses the same membership organization.
+        not_copied: >-
+          Not copied: events, expense items, payments, emergency contact, responsible adult,
+          waivers and medical information. You will be able to complete these for each person afterwards.
+          To add somebody who is not listed, use "New Registrant".
+      summary:
+        title: Copy results
+        copied:
+          one: 1 person copied
+          other: "%{count} people copied"
+        failed:
+          one: 1 person could not be copied
+          other: "%{count} people could not be copied"
+        continue: Continue registration
+        unknown_person: Unknown person
+        done: Go to My Registrants
+      warnings:
+        membership_number: The membership number was not copied.
+        already_registered: Somebody with this name was already registered at this convention. Please check for a duplicate.
+        contact_details: The contact details, such as the emergency contact, still need to be completed.
+      errors:
+        nobody_selected: Please check at least one person to copy.
+        not_open: New registrations of this type are not open.
+        not_yours: This person is not one of your previous registrants.
+        no_type: Please choose how to register this person.
+        unexpected: Something went wrong. The error has been reported.

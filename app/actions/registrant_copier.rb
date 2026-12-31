@@ -26,6 +26,19 @@ class RegistrantCopier
     OrganizationMembership.new(previous_organization_membership_attributes) if previous_organization_membership_attributes.any?
   end
 
+  # Is there a membership number which belongs to a different organization
+  # than the one which this convention uses?
+  def membership_number_left_behind?
+    return false unless EventConfiguration.singleton.organization_membership_config?
+
+    local_type = EventConfiguration.singleton.organization_membership_type
+    Apartment::Tenant.switch(subdomain) do
+      membership = Registrant.find(previous_id).organization_membership
+      EventConfiguration.first.organization_membership_type != local_type &&
+        [membership&.system_member_number, membership&.manual_member_number].any?(&:present?)
+    end
+  end
+
   private
 
   def previous_registrant_attributes

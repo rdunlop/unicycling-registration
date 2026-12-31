@@ -34,6 +34,7 @@
 
 class RegistrantsController < ApplicationController
   include RegistrationHelper
+  include CopyableRegistrantTypes
 
   before_action :authenticate_user!, except: [:results]
   before_action :load_user, only: [:index]
@@ -64,8 +65,9 @@ class RegistrantsController < ApplicationController
     @registrant = Registrant.new(user: @user)
     @registrant.registrant_type = params[:registrant_type]
     authorize @registrant
+    @previous_people = previous_registrants_for(@user)
     if params[:copy_from_previous].nil?
-      if previous_registrants_for(current_user).any?
+      if @previous_people.any?
         flash.now[:notice] = "We have found registrations from previous conventions."
         params[:copy_from_previous] = "true"
       else
@@ -74,7 +76,7 @@ class RegistrantsController < ApplicationController
     end
 
     @copy_from_previous = params[:copy_from_previous] == "true"
-    @previous_registrant_options = previous_registrants_for(@user)
+    @copy_types = copyable_registrant_types(@user, @registrant.registrant_type)
   end
 
   # GET /registrants/all

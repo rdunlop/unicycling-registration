@@ -1,0 +1,17 @@
+.previous_people {
+  td {
+    vertical-align: top;
+  }
+
+  label {
+    font-weight: bold;
+  }
+
+  select {
+    min-width: 10em;
+  }
+}
+
+.previous_people__details {
+  font-size: 0.85em;
+}
