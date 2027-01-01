@@ -1,0 +1,10 @@
+de:
+  auth:
+    conventions:
+      index:
+        title: "Meine Veranstaltungen"
+        empty: "Du bist noch keiner Veranstaltung beigetreten. Verwende den Link, den dir die Organisatoren deiner Veranstaltung gegeben haben."
+        account: "Kontoeinstellungen"
+      list:
+        cannot_leave: "Du kannst sie nicht verlassen, weil du Folgendes hast: %{reasons}."
+        confirm_leave: "Möchtest du %{convention} wirklich verlassen?"

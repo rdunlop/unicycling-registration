@@ -1,0 +1,18 @@
+da:
+  user_conventions:
+    destroy:
+      failed: "Du kunne ikke fjernes fra dette event. Prøv venligst igen."
+      refused: "Du kan ikke forlade dette event, fordi du har: %{reasons}."
+      success: "Du har forladt eventet."
+    leave:
+      action: "Forlad dette event"
+      blocked: "Du kan ikke forlade %{convention}, fordi du har:"
+      confirm: "Er du sikker på, at du vil forlade %{convention}?"
+      description: "Hvis du har tilmeldt dig %{convention} ved en fejl, kan du forlade det. Du vil blive logget ud."
+      title: "Forlad dette event"
+    leave_blockers:
+      judge_or_volunteer: "en rolle som dommer eller frivillig"
+      payments: "betalinger"
+      refunds: "refusioner"
+      registrant_access: "adgang til andre deltagere (inklusive invitationer)"
+      registrants: "deltagere (inklusive slettede)"

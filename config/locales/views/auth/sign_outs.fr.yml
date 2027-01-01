@@ -1,0 +1,5 @@
+fr:
+  auth:
+    sign_outs:
+      show:
+        title: "Vous êtes toujours connecté en tant que %{email}"

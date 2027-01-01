@@ -1,0 +1,5 @@
+de:
+  auth:
+    sign_outs:
+      show:
+        title: "Du bist noch als %{email} angemeldet"

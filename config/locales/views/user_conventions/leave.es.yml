@@ -1,0 +1,18 @@
+es:
+  user_conventions:
+    destroy:
+      failed: "No se te ha podido quitar de esta convención. Inténtalo de nuevo."
+      refused: "No puedes abandonar esta convención, porque tienes: %{reasons}."
+      success: "Has abandonado la convención."
+    leave:
+      action: "Abandonar esta convención"
+      blocked: "No puedes abandonar %{convention}, porque tienes:"
+      confirm: "¿Seguro que quieres abandonar %{convention}?"
+      description: "Si te uniste a %{convention} por error, puedes abandonarla. Se cerrará tu sesión."
+      title: "Abandonar esta convención"
+    leave_blockers:
+      judge_or_volunteer: "un papel de juez o voluntario"
+      payments: "pagos"
+      refunds: "reembolsos"
+      registrant_access: "acceso a otros participantes (incluidas invitaciones)"
+      registrants: "participantes (incluidos los eliminados)"

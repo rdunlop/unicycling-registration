@@ -1,0 +1,6 @@
+it:
+  errors:
+    messages:
+      not_saved:
+        one: "%{count} errore ha impedito di salvare questo %{resource}:"
+        other: "%{count} errori hanno impedito di salvare questo %{resource}:"

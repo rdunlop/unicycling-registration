@@ -1,0 +1,7 @@
+it:
+  sso:
+    sessions:
+      failure:
+        title: "Non siamo riusciti a farti accedere"
+        explanation: "Il link di accesso è scaduto o è già stato usato."
+        try_again: "Riprova ad accedere"

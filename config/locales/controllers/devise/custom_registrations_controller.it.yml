@@ -1,0 +1,5 @@
+it:
+  devise:
+    custom_registrations:
+      create:
+        flash_error: "Esiste già un account (forse da un raduno precedente), accedi qui sotto"

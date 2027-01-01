@@ -1,0 +1,18 @@
+de:
+  user_conventions:
+    destroy:
+      failed: "Du konntest nicht von dieser Veranstaltung entfernt werden. Bitte versuche es erneut."
+      refused: "Du kannst diese Veranstaltung nicht verlassen, weil du Folgendes hast: %{reasons}."
+      success: "Du hast die Veranstaltung verlassen."
+    leave:
+      action: "Diese Veranstaltung verlassen"
+      blocked: "Du kannst %{convention} nicht verlassen, weil du Folgendes hast:"
+      confirm: "Möchtest du %{convention} wirklich verlassen?"
+      description: "Wenn du %{convention} versehentlich beigetreten bist, kannst du die Veranstaltung verlassen. Du wirst dann abgemeldet."
+      title: "Diese Veranstaltung verlassen"
+    leave_blockers:
+      judge_or_volunteer: "eine Rolle als Wertungsrichter oder Freiwilliger"
+      payments: "Zahlungen"
+      refunds: "Rückerstattungen"
+      registrant_access: "Zugriff auf andere Teilnehmer (einschließlich Einladungen)"
+      registrants: "Teilnehmer (einschließlich gelöschter)"

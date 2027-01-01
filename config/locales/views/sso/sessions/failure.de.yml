@@ -1,0 +1,7 @@
+de:
+  sso:
+    sessions:
+      failure:
+        title: "Wir konnten dich nicht anmelden"
+        explanation: "Der Anmeldelink ist abgelaufen oder wurde bereits verwendet."
+        try_again: "Erneut anmelden"

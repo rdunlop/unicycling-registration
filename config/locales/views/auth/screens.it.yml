@@ -1,0 +1,24 @@
+it:
+  auth:
+    layout:
+      brand: "Iscrizioni monociclo"
+      title: "Accesso all'account"
+      short_title: "Accesso"
+      language: "Lingua"
+    info:
+      title: "Un solo accesso per tutti i raduni"
+      text: "Questa pagina di accesso è condivisa da molti raduni di monociclo. Se ti sei già iscritto a uno di essi, usa la stessa email e la stessa password."
+      one_account: "Ti serve un solo account"
+      reset_everywhere: "Se reimposti la password, cambia ovunque"
+      return: "Poi torni direttamente al raduno da cui sei arrivato"
+      footnote: "Ogni raduno continua a gestire le proprie iscrizioni e i propri pagamenti."
+    sign_in:
+      title: "Accedi a Iscrizioni monociclo"
+      email: "Email"
+      forgot_password: "Password dimenticata?"
+      remember_me: "Resta collegato su questo dispositivo"
+      submit: "Accedi"
+      submit_and_continue: "Accedi e continua su %{convention}"
+      will_return: "Tornerai a %{convention}, in %{language}."
+      new_user: "È la prima volta che ti iscrivi a un raduno?"
+      create_account: "Crea un account"

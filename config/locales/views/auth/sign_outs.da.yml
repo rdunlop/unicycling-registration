@@ -1,0 +1,5 @@
+da:
+  auth:
+    sign_outs:
+      show:
+        title: "Du er stadig logget ind som %{email}"

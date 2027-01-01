@@ -1,0 +1,5 @@
+it:
+  auth:
+    sign_outs:
+      show:
+        title: "Hai ancora effettuato l'accesso come %{email}"

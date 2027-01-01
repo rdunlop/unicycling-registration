@@ -1,0 +1,10 @@
+it:
+  auth:
+    conventions:
+      index:
+        title: "I miei raduni"
+        empty: "Non hai ancora aderito a nessun raduno. Usa il link che ti hanno dato gli organizzatori del tuo raduno."
+        account: "Impostazioni account"
+      list:
+        cannot_leave: "Non puoi abbandonarlo, perché hai: %{reasons}."
+        confirm_leave: "Vuoi davvero abbandonare %{convention}?"

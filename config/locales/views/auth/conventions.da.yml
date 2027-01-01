@@ -1,0 +1,10 @@
+da:
+  auth:
+    conventions:
+      index:
+        title: "Mine events"
+        empty: "Du har endnu ikke tilmeldt dig nogen events. Brug det link, som arrangørerne af dit event har givet dig."
+        account: "Kontoindstillinger"
+      list:
+        cannot_leave: "Du kan ikke forlade det, fordi du har: %{reasons}."
+        confirm_leave: "Er du sikker på, at du vil forlade %{convention}?"

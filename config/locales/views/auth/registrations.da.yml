@@ -1,0 +1,6 @@
+da:
+  auth:
+    registrations:
+      start_from_convention:
+        title: "Start på dit events hjemmeside"
+        text: "Brugere oprettes fra tilmeldingssiden for det event, du deltager i. Hvis du allerede har en bruger, så log ind."

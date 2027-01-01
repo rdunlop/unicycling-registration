@@ -1,0 +1,6 @@
+it:
+  auth:
+    context:
+      back: "Torna a %{convention}"
+      signing_in_to: "Accesso a"
+      creating_account_for: "Creazione di un account per"

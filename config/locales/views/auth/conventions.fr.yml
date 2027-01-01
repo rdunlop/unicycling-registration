@@ -1,0 +1,10 @@
+fr:
+  auth:
+    conventions:
+      index:
+        title: "Mes conventions"
+        empty: "Vous n'avez encore rejoint aucune convention. Utilisez le lien fourni par les organisateurs de votre convention."
+        account: "Paramètres du compte"
+      list:
+        cannot_leave: "Vous ne pouvez pas la quitter, car vous avez : %{reasons}."
+        confirm_leave: "Voulez-vous vraiment quitter %{convention} ?"

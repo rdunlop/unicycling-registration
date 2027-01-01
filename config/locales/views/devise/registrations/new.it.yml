@@ -3,6 +3,10 @@
   "devise":
     "registrations":
       "new":
+        "confirmation_reminder": >-
+          Dopo l'iscrizione riceverai un'email di conferma che dovrai aprire per confermare il tuo indirizzo email.
+        "header": >-
+          Crea un account Iscrizioni monociclo
         "password_min_length": >-
           (minimo 6 caratteri)
         "sign_up": >-
