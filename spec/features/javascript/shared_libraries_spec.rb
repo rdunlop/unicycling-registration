@@ -61,6 +61,19 @@ describe 'The shared JavaScript libraries', :js do
     end
   end
 
+  it 'put each convention of the My conventions menu on its own row' do
+    menu = find('#my-conventions .conventions_menu')
+    menu.find('summary').click
+
+    expect(menu).to have_link('Manage my conventions')
+    boxes = menu.all('.conventions_menu__item').map { |item| item.evaluate_script('(({ top, left, width }) => [top, left, width])(this.getBoundingClientRect())') }
+    tops, lefts, widths = boxes.transpose
+
+    expect(tops.uniq.size).to eq(12)
+    expect(lefts.uniq.size).to eq(1)
+    expect(widths.uniq.size).to eq(1)
+  end
+
   it 'open the navigation bar menu on a small screen' do
     page.current_window.resize_to(500, 900)
     bar = find('.title-bar[data-responsive-toggle="admin-bar-menu"]')
