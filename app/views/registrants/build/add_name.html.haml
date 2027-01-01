@@ -4,6 +4,4 @@
   .data_block
     = render partial: "/registrants/header_and_delete_button"
     = render partial: "/registrants/base_details", locals: { f: f }
-
-    = render partial: "registration_costs/list", locals: { registrant_type: @registrant.registrant_type }
   = render partial: "/registrants/form_actions", locals: { f: f }

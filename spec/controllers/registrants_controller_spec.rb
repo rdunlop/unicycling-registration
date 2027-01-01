@@ -92,6 +92,21 @@ describe RegistrantsController do
       end
     end
 
+    context "with registration costs" do
+      before do
+        FactoryBot.create(:registration_cost, :competitor)
+        FactoryBot.create(:registration_cost, :noncompetitor)
+      end
+
+      it "shows the price details" do
+        get :index, params: { user_id: @user.id }
+
+        assert_select "a", text: "Display Price details"
+        assert_select "fieldset.registration_period_block legend", text: "Competitor Registration Cost"
+        assert_select "fieldset.registration_period_block legend", text: "Non-Competitor Registration Cost"
+      end
+    end
+
     context "without any registrants" do
       it "does not render the registrants list" do
         get :index, params: { user_id: @user.id }
