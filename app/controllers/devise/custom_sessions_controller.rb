@@ -2,23 +2,23 @@ class Devise::CustomSessionsController < Devise::SessionsController
   include LoginHostPages
   include MovesToLoginHost
 
-  # On a convention this page stays only for its access-code and volunteer links
+  # On a convention this page has no form, only a button to the login host and the
+  # access-code and volunteer links. Visitors stay on their convention until they choose to sign in.
   def new
     return super unless convention_with_login_host?
 
     # A volunteer's wrong password brings Devise back here
     return render "permissions/volunteer" if request.post? && volunteers?
 
-    # Set when the visitor asked for a page which needs them to be signed in
+    # Set when the visitor asked for a page which needs them to be signed in.
+    # That goes straight to the login host, but the convention's front page doesn't.
     return_path = stored_location_for(:user)
-    return redirect_to sso_start_path(return_path: return_path) if return_path.present?
-
-    if request.post? || allow_reg_modifications? || volunteers?
-      self.resource = resource_class.new
-      render "devise/sessions/new_on_convention"
-    else
-      redirect_to sso_start_path
+    if return_path.present? && !Sso::ReturnPath.front_page?(return_path)
+      return redirect_to sso_start_path(return_path: return_path)
     end
+
+    self.resource = resource_class.new
+    render "devise/sessions/new_on_convention"
   end
 
   # Signing out on a convention also signs out on the login host, which has

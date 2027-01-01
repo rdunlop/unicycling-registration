@@ -12,7 +12,7 @@ module LoginHostPages
     skip_before_action :load_tenant, if: :login_host?
     layout :login_host_layout
 
-    helper_method :login_host?, :context_tenant, :convention_url,
+    helper_method :login_host?, :context_tenant, :convention_url, :convention_front_url,
                   :convention_roles, :current_config_available_locales
   end
 
@@ -111,6 +111,12 @@ module LoginHostPages
   def convention_url(tenant)
     return_path = session.dig(:sso_convention, "return_path")
     "#{tenant.base_url}#{Sso::ReturnPath.localized(return_path || '/', I18n.locale)}"
+  end
+
+  # For someone who is not signed in. The page they came from could need them to
+  # sign in, and would send them straight back here.
+  def convention_front_url(tenant)
+    "#{tenant.base_url}#{Sso::ReturnPath.localized('/', I18n.locale)}"
   end
 
   # Roles are stored separately by each convention

@@ -19,6 +19,13 @@ RSpec.describe Sso::ReturnPath do
     end
   end
 
+  describe ".front_page?" do
+    it "knows the front page, in any language and with a query" do
+      ["/", "/fr", "/fr/", "/?source=mail", "/de?source=mail"].each { |path| expect(described_class.front_page?(path)).to be(true), path }
+      ["/fr/registrants", "/frogs", "/welcome/help"].each { |path| expect(described_class.front_page?(path)).to be(false), path }
+    end
+  end
+
   describe ".localized" do
     {
       "/" => "/fr",

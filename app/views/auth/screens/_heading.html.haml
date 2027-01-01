@@ -2,7 +2,7 @@
 - if context_tenant
   - name = convention_name(context_tenant)
   #sso_context
-    %p.auth_screen__back= link_to t("auth.context.back", convention: name), convention_url(context_tenant)
+    %p.auth_screen__back= link_to t("auth.context.back", convention: name), convention_front_url(context_tenant)
     %h1.auth_screen__heading
       %span.auth_screen__eyebrow= t("auth.context.#{eyebrow}")
       %span= name

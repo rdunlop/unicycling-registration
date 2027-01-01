@@ -91,7 +91,7 @@ RSpec.describe "Sign-in, sign-up and passwords on the central login host", type:
       arrive_from_convention
       expect(request.host).to eq(login_host)
       expect(page).to have_css("#sso_context", text: "Signing in to")
-      expect(page).to have_css("#sso_context a[href='http://#{convention_host}/en/welcome/help']")
+      expect(page).to have_css("#sso_context a[href='http://#{convention_host}/en']")
       expect(page).to have_css("input#user_remember_me")
 
       sign_in_with
@@ -457,10 +457,47 @@ RSpec.describe "Sign-in, sign-up and passwords on the central login host", type:
   end
 
   describe "on a convention" do
-    it "sends the sign-in link straight to the login host" do
+    it "stays on the convention until the visitor chooses to sign in" do
       get "/en/users/sign_in"
 
-      expect(response).to redirect_to("/en/sso/start")
+      expect(response).to have_http_status(:ok)
+      expect(page).to have_css("#sign_in_on_login_host[href='/en/sso/start']", text: "Log in to Unicycling Registration")
+      expect(page).to have_no_field("user_password")
+      expect(page).to have_no_css(".access_code_link")
+    end
+
+    ["/", "/en", "/?source=newsletter"].each do |front_page|
+      it "shows the convention's own sign-in page to a visitor of #{front_page}" do
+        get front_page
+        follow_redirect!
+
+        expect(response).to have_http_status(:ok)
+        expect(request.host).to eq(convention_host)
+        expect(request.path).to eq("/en/users/sign_in")
+        expect(page).to have_css("#sign_in_on_login_host")
+      end
+    end
+
+    it "is where the way back from the login host leads, also from a protected page" do
+      arrive_from_convention(return_path: "/en/users/#{user.id}/registrants")
+      get page.find(".auth_screen__back a")[:href]
+      follow_redirect!
+
+      expect(response).to have_http_status(:ok)
+      expect(request.host).to eq(convention_host)
+      expect(Capybara.string(response.body)).to have_css("#sign_in_on_login_host")
+    end
+
+    it "signs in from there, and ends on the convention" do
+      get "/"
+      follow_redirect!
+      get page.find("#sign_in_on_login_host")[:href]
+      follow_redirect!
+      follow_redirect!
+      sign_in_with
+      follow_back_to_convention
+
+      expect(request.host).to eq(convention_host)
     end
 
     it "sends a protected page there at once, and returns to it" do

@@ -22,6 +22,11 @@ module Sso
       false
     end
 
+    # "/" or "/en", with or without a query
+    def self.front_page?(path)
+      path.split("?").first.to_s.sub(LOCALE_PREFIX, "").delete_suffix("/").empty?
+    end
+
     # Adds the locale to a path without one, where the route takes a locale
     def self.localized(path, locale)
       path = safe(path)
