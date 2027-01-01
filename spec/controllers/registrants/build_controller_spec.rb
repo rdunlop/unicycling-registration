@@ -156,27 +156,23 @@ describe Registrants::BuildController do
         FactoryBot.create(:wheel_size_24, id: 3)
       end
 
-      it "renders dates in nice formats" do
+      it "does not show the registration costs" do
         get :show, params: { registrant_id: registrant.to_param, id: "add_name" }
 
-        # Need specific registration_cost periods for these dates
-        assert_match(/Jan 10, 2012/, response.body)
-        assert_match(/Feb 11, 2012/, response.body)
-      end
-
-      it "lists competitor costs" do
-        get :show, params: { registrant_id: registrant.to_param, id: "add_name" }
-
-        assert_match(/100/, response.body)
+        expect(response).to be_successful
+        assert_select "fieldset.registration_period_block", count: 0
+        expect(response.body).not_to include("Competitor Registration Cost")
       end
 
       describe "as non-competitor" do
         let(:registrant) { FactoryBot.create(:noncompetitor, status: "contact_details", user: user) }
 
-        it "displays the registration_period for non-competitors" do
+        it "does not show the registration costs" do
           get :show, params: { registrant_id: registrant.to_param, id: "add_name" }
 
-          assert_match(/50/, response.body)
+          expect(response).to be_successful
+          assert_select "fieldset.registration_period_block", count: 0
+          expect(response.body).not_to include("Non-Competitor Registration Cost")
         end
       end
     end
