@@ -177,6 +177,16 @@ describe ImportResultsController do
     end
   end
 
+  describe "GET display_csv" do
+    render_views
+
+    it "treats a missing is_start_times parameter as finish times" do
+      get :display_csv, params: { user_id: @admin_user.id, competition_id: @competition.id }
+
+      expect(Capybara.string(response.body)).to have_field("is_start_times", type: :hidden, with: "false")
+    end
+  end
+
   describe "GET display_chip" do
     context "when the data includes registrants which exist" do
     end

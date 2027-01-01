@@ -58,6 +58,19 @@ describe TwoAttemptEntriesController do
       get :index, params: { user_id: @admin_user.id, competition_id: @competition }
       expect(response).to be_successful
     end
+
+    describe "without the is_start_times parameter" do
+      render_views
+
+      it "shows the finish line form" do
+        two_attempt_entry
+        get :index, params: { user_id: @admin_user.id, competition_id: @competition }
+
+        page = Capybara.string(response.body)
+        expect(page).to have_field("two_attempt_entry[is_start_time]", type: :hidden, with: "false")
+        expect(page).to have_css("table.two_attempt_entries tbody td", text: two_attempt_entry.bib_number.to_s)
+      end
+    end
   end
 
   describe "POST create" do
