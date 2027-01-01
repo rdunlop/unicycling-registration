@@ -250,6 +250,18 @@ describe Registrant do
     expect(@reg.access_code).not_to be_empty
   end
 
+  describe "when an active membership is required and there is no membership record" do
+    before do
+      EventConfiguration.singleton.update(organization_membership_type: "iuf")
+    end
+
+    it "reports that a current membership is needed" do
+      expect(@reg.organization_membership).to be_nil
+      expect(@reg).to be_invalid
+      expect(@reg.errors[:base]).to include("Must have a current IUF membership")
+    end
+  end
+
   describe "with a deleted competitor" do
     before do
       @reg.deleted = true

@@ -693,7 +693,7 @@ class Registrant < ApplicationRecord
   end
 
   def check_organization_membership
-    return if organization_membership.organization_membership_confirmed?
+    return if organization_membership_confirmed?
 
     organization_config = EventConfiguration.singleton.organization_membership_config
     errors.add(:base, "Must have a current #{organization_config.title} membership")
