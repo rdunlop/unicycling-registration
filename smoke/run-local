@@ -1,0 +1,27 @@
+#!/bin/bash
+# Runs the smoke test against a local copy of the app. See README.md.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# A separate project name, so that this never touches your development database.
+compose() {
+  docker-compose -p uniregsmoke -f docker-compose.yml -f smoke/docker-compose.local.yml "$@"
+}
+
+if [ "${1:-}" = "down" ]; then
+  compose --profile smoke down -v
+  exit
+fi
+
+compose up -d db redis app
+# Any answer will do: until the database is migrated, every page is an error in development.
+compose exec -T app bash -c '
+  for i in $(seq 100); do
+    curl -s -o /dev/null http://localhost:3000/healthcheck && exit 0
+    sleep 5
+  done
+  echo "The app did not start"; exit 1'
+# Not db:prepare, which rewrites db/schema.rb.
+compose exec -T app bundle exec rails db:create db:schema:load
+compose exec -T app bundle exec rails runner smoke/local_setup.rb
+compose run --rm smoke

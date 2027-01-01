@@ -81,3 +81,6 @@ apartment_acme_client*
 app/javascript/vendor/
 script/
 /public/testing
+
+# Staging smoke test
+/smoke/node_modules/
