@@ -1,0 +1,5 @@
+es:
+  auth:
+    sign_outs:
+      show:
+        title: "Aún has iniciado sesión como %{email}"

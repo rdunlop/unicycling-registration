@@ -1,0 +1,18 @@
+it:
+  user_conventions:
+    destroy:
+      failed: "Non è stato possibile rimuoverti da questo raduno. Riprova."
+      refused: "Non puoi abbandonare questo raduno, perché hai: %{reasons}."
+      success: "Hai abbandonato il raduno."
+    leave:
+      action: "Abbandona questo raduno"
+      blocked: "Non puoi abbandonare %{convention}, perché hai:"
+      confirm: "Vuoi davvero abbandonare %{convention}?"
+      description: "Se hai aderito a %{convention} per errore, puoi abbandonarlo. Verrai disconnesso."
+      title: "Abbandona questo raduno"
+    leave_blockers:
+      judge_or_volunteer: "un ruolo di giudice o volontario"
+      payments: "pagamenti"
+      refunds: "rimborsi"
+      registrant_access: "accesso ad altri partecipanti (inviti compresi)"
+      registrants: "partecipanti (compresi quelli eliminati)"

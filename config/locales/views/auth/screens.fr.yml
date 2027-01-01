@@ -1,0 +1,24 @@
+fr:
+  auth:
+    layout:
+      brand: "Inscription monocycle"
+      title: "Connexion au compte"
+      short_title: "Connexion"
+      language: "Langue"
+    info:
+      title: "Une seule connexion pour toutes les conventions"
+      text: "Cette page de connexion est commune à de nombreuses conventions de monocycle. Si vous vous êtes déjà inscrit à l'une d'elles, utilisez le même e-mail et le même mot de passe."
+      one_account: "Un seul compte suffit"
+      reset_everywhere: "Réinitialiser votre mot de passe le change partout"
+      return: "Ensuite, vous retournez directement à la convention d'où vous venez"
+      footnote: "Chaque convention conserve ses propres inscriptions et paiements."
+    sign_in:
+      title: "S'identifier sur Inscription monocycle"
+      email: "Adresse e-mail"
+      forgot_password: "Mot de passe oublié ?"
+      remember_me: "Rester connecté sur cet appareil"
+      submit: "S'identifier"
+      submit_and_continue: "S'identifier et continuer vers %{convention}"
+      will_return: "Vous reviendrez à %{convention}, en %{language}."
+      new_user: "Première inscription à une convention ?"
+      create_account: "Créer un compte"

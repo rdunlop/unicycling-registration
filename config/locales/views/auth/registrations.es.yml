@@ -1,0 +1,6 @@
+es:
+  auth:
+    registrations:
+      start_from_convention:
+        title: "Empieza en el sitio web de tu convención"
+        text: "Las cuentas se crean desde el sitio de inscripción de la convención a la que vas a asistir. Si ya tienes una cuenta, inicia sesión."

@@ -1,0 +1,7 @@
+da:
+  sso:
+    sessions:
+      failure:
+        title: "Vi kunne ikke logge dig ind"
+        explanation: "Login-linket er udløbet eller er allerede blevet brugt."
+        try_again: "Prøv at logge ind igen"

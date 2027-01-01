@@ -1,0 +1,24 @@
+de:
+  auth:
+    layout:
+      brand: "Einrad-Anmeldung"
+      title: "Kontoanmeldung"
+      short_title: "Anmeldung"
+      language: "Sprache"
+    info:
+      title: "Eine Anmeldung für alle Veranstaltungen"
+      text: "Diese Anmeldeseite wird von vielen Einrad-Veranstaltungen gemeinsam genutzt. Wenn du dich schon einmal für eine davon registriert hast, verwende dieselbe E-Mail-Adresse und dasselbe Passwort."
+      one_account: "Du brauchst nur ein Konto"
+      reset_everywhere: "Wenn du dein Passwort zurücksetzt, ändert es sich überall"
+      return: "Danach kommst du direkt zu der Veranstaltung zurück, von der du gekommen bist"
+      footnote: "Jede Veranstaltung verwaltet weiterhin ihre eigenen Anmeldungen und Zahlungen."
+    sign_in:
+      title: "Bei der Einrad-Anmeldung anmelden"
+      email: "E-Mail-Adresse"
+      forgot_password: "Passwort vergessen?"
+      remember_me: "Auf diesem Gerät angemeldet bleiben"
+      submit: "Anmelden"
+      submit_and_continue: "Anmelden und weiter zu %{convention}"
+      will_return: "Du kehrst zu %{convention} zurück, auf %{language}."
+      new_user: "Meldest du dich zum ersten Mal für eine Veranstaltung an?"
+      create_account: "Konto erstellen"

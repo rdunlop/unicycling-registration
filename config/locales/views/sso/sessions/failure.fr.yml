@@ -1,0 +1,7 @@
+fr:
+  sso:
+    sessions:
+      failure:
+        title: "Nous n'avons pas pu vous connecter"
+        explanation: "Le lien de connexion a expiré ou a déjà été utilisé."
+        try_again: "Réessayer de vous identifier"

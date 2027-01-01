@@ -1,0 +1,24 @@
+es:
+  auth:
+    layout:
+      brand: "Inscripción de monociclo"
+      title: "Acceso a la cuenta"
+      short_title: "Acceso"
+      language: "Idioma"
+    info:
+      title: "Un solo acceso para todas las convenciones"
+      text: "Muchas convenciones de monociclo comparten esta página de acceso. Si ya te has inscrito en alguna de ellas, usa el mismo correo electrónico y la misma contraseña."
+      one_account: "Solo necesitas una cuenta"
+      reset_everywhere: "Si restableces tu contraseña, cambia en todas partes"
+      return: "Después vuelves directamente a la convención de la que venías"
+      footnote: "Cada convención sigue guardando sus propias inscripciones y pagos."
+    sign_in:
+      title: "Iniciar sesión en Inscripción de monociclo"
+      email: "Correo electrónico"
+      forgot_password: "¿Has olvidado tu contraseña?"
+      remember_me: "Mantener la sesión iniciada en este dispositivo"
+      submit: "Iniciar sesión"
+      submit_and_continue: "Iniciar sesión y continuar a %{convention}"
+      will_return: "Volverás a %{convention}, en %{language}."
+      new_user: "¿Es la primera vez que te inscribes en una convención?"
+      create_account: "Crear una cuenta"

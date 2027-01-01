@@ -3,6 +3,12 @@
   "devise":
     "registrations":
       "edit":
+        "confirm_password_notice": >-
+          Ci serve la tua password attuale per confermare le modifiche
+        "current_permissions": >-
+          Permessi attuali
+        "upgrade_to_admin_action": >-
+          Trasforma il mio account in un account amministratore
         "action": >-
           Aggiorna
         "blank_notice": >-

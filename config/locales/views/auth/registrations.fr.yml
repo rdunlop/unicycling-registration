@@ -1,0 +1,6 @@
+fr:
+  auth:
+    registrations:
+      start_from_convention:
+        title: "Commencez sur le site de votre convention"
+        text: "Les comptes sont créés depuis le site d'inscription de la convention à laquelle vous participez. Si vous avez déjà un compte, identifiez-vous."

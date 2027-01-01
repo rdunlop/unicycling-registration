@@ -1,0 +1,24 @@
+da:
+  auth:
+    layout:
+      brand: "Unicycle Registration"
+      title: "Log ind på din bruger"
+      short_title: "Log ind"
+      language: "Sprog"
+    info:
+      title: "Ét login til alle events"
+      text: "Denne login-side deles af mange unicykel-events. Hvis du tidligere har tilmeldt dig et af dem, så brug den samme e-mail og det samme password."
+      one_account: "Du behøver kun én bruger"
+      reset_everywhere: "Når du nulstiller dit password, ændres det overalt"
+      return: "Bagefter kommer du direkte tilbage til det event, du kom fra"
+      footnote: "Hvert event har stadig sine egne tilmeldinger og betalinger."
+    sign_in:
+      title: "Log ind i Unicycle Registration"
+      email: "E-mail"
+      forgot_password: "Glemt password?"
+      remember_me: "Forbliv logget ind på denne enhed"
+      submit: "Log ind"
+      submit_and_continue: "Log ind og fortsæt til %{convention}"
+      will_return: "Du vender tilbage til %{convention} på %{language}."
+      new_user: "Er det første gang, du tilmelder dig et event?"
+      create_account: "Opret en bruger"

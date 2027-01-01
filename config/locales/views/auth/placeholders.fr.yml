@@ -1,0 +1,5 @@
+fr:
+  auth:
+    placeholders:
+      show:
+        title: "Connexion au compte"

@@ -1,0 +1,10 @@
+es:
+  auth:
+    conventions:
+      index:
+        title: "Mis convenciones"
+        empty: "Todavía no te has unido a ninguna convención. Usa el enlace que te dieron los organizadores de tu convención."
+        account: "Configuración de la cuenta"
+      list:
+        cannot_leave: "No puedes abandonarla, porque tienes: %{reasons}."
+        confirm_leave: "¿Seguro que quieres abandonar %{convention}?"

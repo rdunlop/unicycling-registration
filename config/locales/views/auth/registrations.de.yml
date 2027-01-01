@@ -1,0 +1,6 @@
+de:
+  auth:
+    registrations:
+      start_from_convention:
+        title: "Starte auf der Website deiner Veranstaltung"
+        text: "Konten werden auf der Anmeldeseite der Veranstaltung erstellt, an der du teilnimmst. Wenn du schon ein Konto hast, melde dich an."

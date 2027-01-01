@@ -1,0 +1,6 @@
+da:
+  auth:
+    context:
+      back: "Tilbage til %{convention}"
+      signing_in_to: "Du logger ind på"
+      creating_account_for: "Du opretter en bruger til"

@@ -20,7 +20,7 @@
       .auth_field
         = f.label :password_confirmation
         = f.password_field :password_confirmation, autocomplete: "new-password"
-      = hcaptcha_tags(theme: :light)
+      = hcaptcha_tags(theme: :light, hl: I18n.locale)
       %p= t("devise.registrations.new.confirmation_reminder")
       %button.auth_submit{ type: "submit" }= t("devise.registrations.new.sign_up")
     %p.auth_footer

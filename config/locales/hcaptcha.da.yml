@@ -1,0 +1,5 @@
+da:
+  hcaptcha:
+    errors:
+      verification_failed: "hCaptcha-bekræftelsen mislykkedes, prøv venligst igen."
+      hcaptcha_unreachable: "Vi kunne ikke kontrollere dit hCaptcha-svar. Prøv venligst igen."

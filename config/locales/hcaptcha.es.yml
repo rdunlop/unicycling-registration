@@ -1,0 +1,5 @@
+es:
+  hcaptcha:
+    errors:
+      verification_failed: "La verificación de hCaptcha ha fallado, inténtalo de nuevo."
+      hcaptcha_unreachable: "No hemos podido validar tu respuesta de hCaptcha. Inténtalo de nuevo."

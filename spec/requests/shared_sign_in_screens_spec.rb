@@ -97,7 +97,7 @@ RSpec.describe "The screens of the shared sign-in", type: :request do
 
       get "/en/users/sign_in"
 
-      expect(page).to have_css("h1", text: "Sign in to UDA")
+      expect(page).to have_css("h1", text: "Sign in to Unicycling Registration")
       expect(page).to have_no_css(".auth_screen__back")
       expect(page).to have_css(".auth_info")
     end
@@ -135,6 +135,17 @@ RSpec.describe "The screens of the shared sign-in", type: :request do
 
   describe "My conventions" do
     before { user.user_conventions.destroy_all }
+
+    it "is in the visitor's language" do
+      FactoryBot.create(:user_convention, user: user, subdomain: tenant.subdomain)
+      sign_in_on_login_host
+
+      get "/fr/conventions"
+
+      expect(page).to have_css("h1", text: "Mes conventions")
+      expect(page).to have_css(".auth_header__brand", text: "Inscription monocycle")
+      expect(response.body).not_to include("My conventions", "translation_missing")
+    end
 
     it "lists only joined conventions, in the order they were made" do
       later = FactoryBot.create(:tenant, subdomain: "later", description: "Later")

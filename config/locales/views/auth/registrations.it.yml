@@ -1,0 +1,6 @@
+it:
+  auth:
+    registrations:
+      start_from_convention:
+        title: "Inizia dal sito del tuo raduno"
+        text: "Gli account si creano dal sito di iscrizione del raduno a cui partecipi. Se hai già un account, accedi."

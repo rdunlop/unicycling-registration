@@ -1,0 +1,7 @@
+es:
+  sso:
+    sessions:
+      failure:
+        title: "No hemos podido iniciar tu sesión"
+        explanation: "El enlace de acceso ha caducado o ya se ha utilizado."
+        try_again: "Intentar iniciar sesión de nuevo"
