@@ -48,7 +48,7 @@ module "ecs_app" {
   # Staging only: Container Insights standard metrics cost about $70/month across the account.
   container_insights = var.environment == "staging" ? "disabled" : "enabled"
 
-  environment_vars = [
+  environment_vars = concat([
     { name = "RAILS_ENV", value = var.rails_env },
     { name = "PORT", value = "3000" },
     { name = "RAILS_LOG_TO_STDOUT", value = "1" },
@@ -57,7 +57,8 @@ module "ecs_app" {
     { name = "DOMAIN", value = var.domain },
     { name = "SSL_ENABLED", value = "false" },
     { name = "ROBOTS_DISALLOW_ALL", value = var.environment == "staging" ? "true" : "false" },
-  ]
+    # Staging only: turns on shared sign-in, at login.<domain>. Remove it to turn it off again.
+  ], var.environment == "staging" ? [{ name = "AUTH_SUBDOMAIN", value = "login" }] : [])
 
   web_environment_extra = [
     { name = "REDIS_CACHE_URL", value = "redis://127.0.0.1:6379/1" },
