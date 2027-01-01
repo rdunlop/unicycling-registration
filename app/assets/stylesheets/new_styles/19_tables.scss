@@ -40,3 +40,46 @@ table {
 .full_width {
   width: 100%;
 }
+
+// DataTables' own stylesheet is in a cascade layer, so these, and everything else
+// outside a layer, win over it. They keep sortable tables looking as they did.
+table.dataTable {
+  width: 100%;
+
+  // Foundation stripes the rows already
+  > tbody > tr > * {
+    box-shadow: none;
+  }
+
+  td.dt-empty {
+    text-align: left;
+  }
+}
+
+div.dt-container {
+  // keeps the table's margins inside
+  display: flow-root;
+  margin-bottom: 1.25em;
+
+  div.grid-x {
+    margin-bottom: 0;
+  }
+
+  div.dt-layout-table {
+    margin: 0.5em 0;
+  }
+
+  div.dt-search {
+    text-align: right;
+
+    label {
+      display: inline;
+      color: #999;
+      font-size: 1rem;
+    }
+
+    input {
+      margin: 0 0 0 0.5em;
+    }
+  }
+}

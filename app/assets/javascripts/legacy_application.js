@@ -11,8 +11,6 @@
 // GO AFTER THE REQUIRES BELOW.
 //
 //= require jquery_ujs
-//= require dataTables/jquery.dataTables
-//= require dataTables/jquery.dataTables.foundation
 //= require select2
 //= require select2_locale_fr
 //= require select2_locale_de
@@ -25,6 +23,7 @@
 //= require select2_locale_nl
 // NOTE: not available select2_locale_ja
 //= require cocoon
+//= require datatables_sorting
 //= require jquery.are-you-sure
 
 //= require attending
@@ -58,19 +57,26 @@ $(document).ready(function() {
 /* Generic sorting dataTable */
 $(document).ready(function() {
   $(".sortable").each(function() {
-    let search = false;
-    if ($(this).hasClass('searchable')) {
-       search = true;
-    } else {
-       search = false;
-    }
-   $(this).DataTable({
-     "bFilter": search,
-     "bInfo": false,
-     "bPaginate": false,
-     "autoWidth": false,
-     "orderClasses": false
-   });
+    new DataTable(this, {
+      searching: $(this).hasClass('searchable'),
+      info: false,
+      paging: false,
+      autoWidth: false,
+      orderClasses: false,
+      // Rows with the same value come in the order of the first column
+      orderFixed: { post: [[0, 'asc']] },
+      orderDescReverse: false,
+      // which is not a column to mark as sorted, unless it was the one clicked
+      drawCallback: function() {
+        const api = this.api();
+        const order = api.order();
+        if (order.length && order[0][0] !== 0 && !order.some(function(entry) { return entry[0] === 0; })) {
+          api.column(0).header().classList.remove('dt-ordering-asc', 'dt-ordering-desc');
+        }
+      },
+      // A click switches between ascending and descending, without a third, unsorted step
+      columnDefs: [{ targets: '_all', orderSequence: ['asc', 'desc'] }].concat(sortableColumnTypes(this))
+    });
   });
 });
 

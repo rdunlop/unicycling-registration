@@ -4,6 +4,7 @@
 //= link application.js
 //= link legacy_application.js
 //= link application.css
+//= link datatables.net-zf-3.1.8.css
 //= link pdf.css
 //= link base_green_blue.css
 //= link base_blue_purple.css
