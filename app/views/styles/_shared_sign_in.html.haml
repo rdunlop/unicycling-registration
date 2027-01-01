@@ -13,5 +13,10 @@
 
 = render layout: "styles/example", locals: { id: "my-conventions", title: "My conventions", script: "none; the Leave button asks first", used_on: "My conventions on the login host, and the header of a convention's pages" } do
   = render "auth/conventions/list", conventions: [{ name: "NAUCC 2027", url: "#contents", leave_path: demo_styles_path, blockers: [] }, { name: "Unicon 22", url: "#contents", leave_path: demo_styles_path, blockers: [:registrants, :payments] }]
-  .conventions_menu_example
-    = render "nav_bar/conventions_menu", conventions: [{ name: "NAUCC 2027", url: "#contents", current: true }, { name: "Unicon 22", url: "#contents", current: false }], all_url: "#contents"
+  -# In the header's own markup, because its styles reach into the menu. Long, short and many names.
+  - names = ["North American Unicycling Convention and Championships 2027", "NAUCC 2027", "Unicon 22", "EUC", "UNIOEC 2026", "NUC", "Convention Unicycliste Francophone 2025", "ODM 2025", "Unicon 21", "NAUCC 2024", "ESUC", "DM 2023"]
+  .conventions_menu_example.top-bar
+    .top-bar-right
+      %ul.menu.horizontal
+        %li= render "nav_bar/conventions_menu", conventions: names.map.with_index { |name, index| { name: name, url: "#contents", current: index.zero? } }, all_url: "#contents"
+        %li= link_to "Sign out", "#contents"

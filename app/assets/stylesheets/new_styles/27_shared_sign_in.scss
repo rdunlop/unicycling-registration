@@ -490,37 +490,69 @@ $auth-tint-border: #c5d9f1;
   position: absolute;
   left: 0;
   z-index: 30;
-  min-width: 16rem;
-  padding: 0.5rem 0;
+  width: 18rem;
+  max-width: calc(100vw - 2rem);
+  overflow: hidden;
   background: #fff;
   border: 1px solid $auth-border;
   border-radius: 0.5rem;
   color: $auth-ink;
+  text-align: left;
 
-  // The top bar gives its lists a dark background
-  ul,
-  .top-bar & ul {
+  // The top bar gives its lists a dark background.
+  // A long list scrolls, so that "Manage my conventions" stays in view.
+  .conventions_menu__list,
+  .top-bar & .conventions_menu__list {
+    display: block;
+    max-height: 50vh;
     margin: 0;
+    padding: 0.25rem 0;
+    overflow-y: auto;
     list-style: none;
     background: transparent;
+  }
+
+  // The header's menu puts its items side by side
+  .conventions_menu__item,
+  .top-bar & .conventions_menu__item {
+    display: block;
+    width: 100%;
   }
 
   // The top bar makes its links white
   a,
   .top-bar & a {
-    display: inline-block;
-    padding: 0.35rem 1rem;
+    display: block;
+    padding: 0.45rem 1rem;
+    line-height: 1.25;
     color: $auth-blue;
+    white-space: normal;
+  }
+
+  a:hover,
+  a:focus,
+  .top-bar & a:hover,
+  .top-bar & a:focus {
+    background: $auth-tint;
+  }
+
+  .conventions_menu__current,
+  .top-bar & .conventions_menu__current {
+    font-weight: bold;
+  }
+
+  .conventions_menu__manage,
+  .top-bar & .conventions_menu__manage {
+    border-top: 1px solid $auth-border;
   }
 }
 
 .conventions_menu__here {
+  display: block;
+  margin-top: 0.15rem;
   font-size: 0.8rem;
+  font-weight: normal;
   color: $auth-muted;
-}
-
-.conventions_menu__manage {
-  border-top: 1px solid $auth-border;
 }
 
 // From here the menu is at the right-hand end of the header
@@ -531,9 +563,6 @@ $auth-tint-border: #c5d9f1;
   }
 }
 
-// The summary is white for the dark header
 .conventions_menu_example {
-  display: inline-block;
-  background: #333;
   margin-bottom: 8rem;
 }

@@ -114,6 +114,7 @@ RSpec.describe "The screens of the shared sign-in", type: :request do
   describe "the header of a convention's page" do
     before do
       FactoryBot.create(:tenant, subdomain: "unjoined", description: "Not joined")
+      EventConfiguration.singleton.update!(long_name: "The Long Convention Name", short_name: "Short 2027")
       login_as(user, scope: :user)
       get "/en/welcome/help"
     end
@@ -124,6 +125,11 @@ RSpec.describe "The screens of the shared sign-in", type: :request do
       expect(page).to have_css(".conventions_menu li", text: "You are here", visible: :all)
       expect(page).to have_css(".conventions_menu a[href='http://#{convention_host}/en/sso/start?return_path=%2F']", visible: :all)
       expect(page).to have_css(".conventions_menu a[href='http://#{login_host}/en/conventions']", visible: :all)
+    end
+
+    it "uses the short names" do
+      expect(page).to have_css(".conventions_menu__current[aria-current=true]", text: "Short 2027", visible: :all)
+      expect(page).to have_no_css(".conventions_menu", text: "The Long Convention Name", visible: :all)
     end
   end
 

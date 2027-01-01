@@ -1,10 +1,11 @@
 %details.conventions_menu
   %summary= t("nav_bar.conventions_menu.title")
   .conventions_menu__panel
-    %ul
+    %ul.conventions_menu__list
       - conventions.each do |convention|
-        %li
-          = link_to convention[:name], convention[:url]
-          - if convention[:current]
-            %span.conventions_menu__here= t("nav_bar.conventions_menu.here")
+        %li.conventions_menu__item
+          = link_to convention[:url], class: ("conventions_menu__current" if convention[:current]), aria: { current: ("true" if convention[:current]) } do
+            = convention[:name]
+            - if convention[:current]
+              %span.conventions_menu__here= t("nav_bar.conventions_menu.here")
     = link_to t("nav_bar.conventions_menu.manage"), all_url, class: "conventions_menu__manage"
