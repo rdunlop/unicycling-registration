@@ -55,7 +55,8 @@ module "ecs_app" {
     { name = "RAILS_SERVE_STATIC_FILES", value = "true" },
     { name = "RAILS_MAX_THREADS", value = "5" },
     { name = "DOMAIN", value = var.domain },
-    { name = "SSL_ENABLED", value = "false" },
+    # Builds https:// links, in emails too, and marks cookies as secure. Staging first.
+    { name = "SSL_ENABLED", value = var.environment == "staging" ? "true" : "false" },
     { name = "ROBOTS_DISALLOW_ALL", value = var.environment == "staging" ? "true" : "false" },
     # Staging only: turns on shared sign-in, at login.<domain>. Remove it to turn it off again.
   ], var.environment == "staging" ? [{ name = "AUTH_SUBDOMAIN", value = "login" }] : [])

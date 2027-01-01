@@ -57,6 +57,13 @@ Rails.application.configure do
   # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
   if Rails.configuration.ssl_enabled
     config.force_ssl = true
+    config.ssl_options = {
+      # Conventions can use their own domain. Browsers remember this rule, so it
+      # must not reach that domain's other sites, which may not have HTTPS.
+      hsts: { expires: 30.days, subdomains: false },
+      # The load balancer checks this over plain HTTP
+      redirect: { exclude: ->(request) { request.path == "/healthcheck" } }
+    }
     config.action_mailer.default_url_options = { protocol: 'https' }
   end
 
